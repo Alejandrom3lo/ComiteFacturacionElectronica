@@ -296,6 +296,7 @@ const CloudOff = makeIcon(<><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 
 const ArrowUp = makeIcon(<><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></>);
 const ArrowDown = makeIcon(<><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></>);
 const ArrowUpDown = makeIcon(<><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></>);
+const ClipboardSummary = makeIcon(<><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M8 11h8"/><path d="M8 15h5"/></>);
 const Kanban = makeIcon(<><path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/></>);
 const Pencil = makeIcon(<><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></>);
 const User = makeIcon(<><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>);
@@ -639,20 +640,12 @@ function useComiteData() {
 }
 
 /* ---------- AGENDA VIEW ---------- */
-function AgendaView({ comite, tareas, customCats, miembros, onToggle, onToggleProceso, onTogglePrio, onAddTarea, onUpdateTarea }) {
+function AgendaView({ comite, customCats, onToggle, onToggleProceso, onTogglePrio }) {
   const [query, setQuery] = useState("");
   const [catFilter, setCatFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [addingFor, setAddingFor] = useState(null); // id del tema con el formulario de tarea abierto
 
   const agenda = comite.agenda;
-  // Tareas del planner agrupadas por tema
-  const tareasPorTema = useMemo(() => {
-    const g = {};
-    tareas.forEach((t) => { if (t.comiteId === comite.id && t.temaId != null) (g[t.temaId] = g[t.temaId] || []).push(t); });
-    Object.values(g).forEach((arr) => arr.sort((a, b) => TASK_ORDER.indexOf(a.estado) - TASK_ORDER.indexOf(b.estado) || sortTareas(a, b)));
-    return g;
-  }, [tareas, comite.id]);
   const doneCount = agenda.filter((a) => a.done).length;
 
   const chipCats = [
@@ -789,51 +782,7 @@ function AgendaView({ comite, tareas, customCats, miembros, onToggle, onTogglePr
                         {(it.resp || []).map((r) => (
                           <Badge key={r} className="bg-slate-100 text-slate-600 border-slate-200"><Users className="w-3 h-3" />{r}</Badge>
                         ))}
-                        {(tareasPorTema[it.id] || []).length > 0 && (() => {
-                          const ts = tareasPorTema[it.id];
-                          const hechas = ts.filter((t) => t.estado === "hecho").length;
-                          const venc = ts.filter(isOverdue).length;
-                          return (
-                            <Badge className={venc ? "bg-rose-100 text-rose-700 border-rose-200" : hechas === ts.length ? "bg-emerald-100 text-emerald-700 border-emerald-200" : "bg-slate-100 text-slate-600 border-slate-200"}>
-                              <Kanban className="w-3 h-3" />{hechas}/{ts.length} tareas{venc ? ` · ${venc} vencida(s)` : ""}
-                            </Badge>
-                          );
-                        })()}
-                        <button
-                          onClick={() => setAddingFor(addingFor === it.id ? null : it.id)}
-                          className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border transition-colors ${addingFor === it.id ? "bg-blue-600 text-white border-blue-600" : "bg-white text-blue-600 border-blue-200 hover:bg-blue-50"}`}
-                          title="Agregar una tarea del planner a este tema"
-                        >
-                          <Plus className="w-3 h-3" /> Tarea
-                        </button>
                       </div>
-                      {(tareasPorTema[it.id] || []).length > 0 && (
-                        <ul className="mt-2 space-y-1 border-l-2 border-slate-200 pl-3">
-                          {tareasPorTema[it.id].map((t) => {
-                            const S = TASK_STATES[t.estado] || TASK_STATES.todo; const SI = S.icon;
-                            const hecha = t.estado === "hecho";
-                            return (
-                              <li key={t.id} className="flex items-start gap-2 text-xs">
-                                <button
-                                  onClick={() => onUpdateTarea(t.id, { estado: hecha ? "todo" : "hecho" })}
-                                  className={`shrink-0 mt-px ${S.dot} hover:text-emerald-600`}
-                                  title={hecha ? "Marcar como pendiente" : `${S.label} · clic para marcar hecha`}
-                                >
-                                  <SI className="w-3.5 h-3.5" />
-                                </button>
-                                <span className={`leading-snug ${hecha ? "text-slate-400 line-through" : "text-slate-600"}`}><RefText text={t.text} /></span>
-                                {t.resp && <span className="text-slate-400 shrink-0">· {t.resp}</span>}
-                                {t.due && !hecha && <span className={`shrink-0 ${isOverdue(t) ? "text-rose-600 font-medium" : "text-slate-400"}`}>· {isOverdue(t) ? "vencida " : ""}{fmtDue(t.due)}{t.hora ? ` ${fmtHora(t.hora)}` : ""}</span>}
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                      {addingFor === it.id && (
-                        <TaskForm compact miembros={miembros} defaultTema={it.id}
-                          onSubmit={(t) => { onAddTarea(t); setAddingFor(null); }}
-                          onCancel={() => setAddingFor(null)} />
-                      )}
                     </div>
                   </li>
                 ))}
@@ -1006,6 +955,124 @@ function NuevosView({ comite, customCats, onAdd, onRemove, onToggle, onCreateCat
 }
 
 /* ---------- RELEASE NOTES VIEW ---------- */
+/* ---------- RESUMEN VIEW ----------
+   Resumen de lo relevante del comité que se está viendo, calculado de su agenda,
+   sus temas nuevos y su release. Solo lee: no guarda nada. */
+function ResumenView({ comite, customCats, huCount, issueCount }) {
+  const agenda = comite.agenda;
+  const completados = agenda.filter((a) => a.done);
+  const abiertos = agenda.filter((a) => !a.done);
+  const enProceso = abiertos.filter((a) => a.status === "proceso");
+  const altas = abiertos.filter((a) => a.prio === "alta");
+  const esperando = abiertos.filter((a) => a.status === "cotizacion" || a.status === "reunion" || a.tag);
+  const nuevosAgenda = agenda.filter((a) => a.nuevo);
+
+  const porArea = {};
+  agenda.forEach((a) => {
+    const r = (porArea[a.cat] = porArea[a.cat] || { total: 0, hechos: 0, proceso: 0 });
+    r.total += 1;
+    if (a.done) r.hechos += 1;
+    else if (a.status === "proceso") r.proceso += 1;
+  });
+  const areas = [...Object.keys(CATS), ...customCats.map((c) => c.key)].filter((k) => porArea[k]);
+  Object.keys(porArea).forEach((k) => { if (!areas.includes(k)) areas.push(k); });
+
+  const Cifra = ({ value, label }) => (
+    <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
+      <p className="text-2xl font-bold text-slate-800">{value}</p>
+      <p className="text-xs text-slate-500 mt-0.5">{label}</p>
+    </div>
+  );
+
+  const Lista = ({ title, icon: Icon, items, empty, render }) => (
+    <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200 bg-slate-50">
+        <Icon className="w-4 h-4 text-slate-600" />
+        <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
+        <span className="ml-auto text-xs font-medium text-slate-500">{items.length}</span>
+      </div>
+      {items.length === 0
+        ? <p className="text-sm text-slate-400 px-4 py-3">{empty}</p>
+        : <ul className="divide-y divide-slate-100">{items.map(render)}</ul>}
+    </div>
+  );
+
+  const Tema = (it) => {
+    const Cat = resolveCat(it.cat, customCats);
+    return (
+      <li key={it.id} className="px-4 py-2.5 text-sm">
+        <p className={`leading-snug ${it.done ? "text-slate-500" : "text-slate-700"}`}><RefText text={it.text} /></p>
+        <div className="flex flex-wrap gap-1.5 mt-1">
+          <Badge className={Cat.color}>{Cat.label.split(" / ")[0]}</Badge>
+          {typeof it.done === "string" && <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200">{it.done}</Badge>}
+          {it.tag && <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200"><Clock className="w-3 h-3" />{it.tag}</Badge>}
+          {!it.done && it.status && STATUS[it.status] && it.status !== "proceso" && <Badge className={STATUS[it.status].color}>{STATUS[it.status].label}</Badge>}
+          {(it.resp || []).map((r) => <Badge key={r} className="bg-slate-100 text-slate-600 border-slate-200"><Users className="w-3 h-3" />{r}</Badge>)}
+        </div>
+      </li>
+    );
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-800">
+        Resumen de {comite.nombre}: {completados.length} de {agenda.length} temas completados, {enProceso.length} en proceso y {altas.length} de prioridad alta abiertos.
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <Cifra value={agenda.length} label="Temas en agenda" />
+        <Cifra value={completados.length} label="Completados" />
+        <Cifra value={enProceso.length} label="En proceso" />
+        <Cifra value={nuevosAgenda.length} label="Entraron este mes" />
+        <Cifra value={huCount} label="HU liberadas" />
+        <Cifra value={issueCount} label="Issues resueltos" />
+      </div>
+
+      <Lista title="Completados" icon={CheckCircle2} items={completados} empty="Aún no hay temas completados en este comité." render={Tema} />
+      <Lista title="Prioridad alta abiertos" icon={ArrowUp} items={altas} empty="No hay temas abiertos de prioridad alta." render={Tema} />
+      <Lista title="Esperando cotización, reunión o respuesta" icon={Clock} items={esperando} empty="Ningún tema está esperando a otra área." render={Tema} />
+
+      <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200 bg-slate-50">
+          <ListChecks className="w-4 h-4 text-slate-600" />
+          <h3 className="text-sm font-semibold text-slate-800">Avance por área</h3>
+        </div>
+        <ul className="divide-y divide-slate-100">
+          {areas.map((k) => {
+            const Cat = resolveCat(k, customCats);
+            const r = porArea[k];
+            return (
+              <li key={k} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                <span className="flex-1 text-slate-700">{Cat.label}</span>
+                <span className="text-xs text-slate-500">{r.hechos} completado(s) · {r.proceso} en proceso · {r.total} en total</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <Lista title="Temas nuevos propuestos para el próximo comité" icon={PlusCircle} items={comite.nuevos || []} empty="No hay temas nuevos propuestos." render={(n) => {
+        const Cat = resolveCat(n.cat, customCats);
+        return (
+          <li key={n.id} className="px-4 py-2.5 text-sm">
+            <p className="text-slate-700 leading-snug"><RefText text={n.text} /></p>
+            <div className="flex flex-wrap gap-1.5 mt-1">
+              <Badge className={Cat.color}>{Cat.label.split(" / ")[0]}</Badge>
+              {n.resp && <Badge className="bg-slate-100 text-slate-600 border-slate-200"><Users className="w-3 h-3" />{n.resp}</Badge>}
+            </div>
+          </li>
+        );
+      }} />
+
+      {comite.release && (
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700">
+          <span className="font-semibold">Release {comite.release.version}:</span> {huCount} HU liberada(s). El detalle está en la pestaña Release.
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ReleaseView({ comite }) {
   const [open, setOpen] = useState({});
   const release = comite.release;
@@ -1080,7 +1147,7 @@ function ReleaseView({ comite }) {
 }
 
 /* ---------- PLANNER: FORMULARIO DE TAREA ----------
-   Se usa tanto en la página Planner como dentro de un tema de la agenda (compact).
+   Se usa en la página Planner.
    onSubmit recibe { text, resp, due, temaId, newMember }: newMember viene cuando el
    responsable se escribió por primera vez, para guardarlo en data.miembros en el mismo save. */
 function TaskForm({ miembros, agenda, customCats, onSubmit, onCancel, compact, defaultTema, initial, submitLabel }) {
@@ -1346,7 +1413,7 @@ function PlannerView({ tareas, comite, comites, customCats, miembros, onAdd, onU
           <PlusCircle className="w-4 h-4 cd-accent" /> Nueva tarea
         </p>
         <TaskForm {...formProps} onSubmit={onAdd} />
-        <p className="cd-hint mt-2">Tip: el tema es opcional y sale de la agenda de {comite.nombre}; también puedes crear tareas desde cada tema en <a href="#/comite" className="underline">Comité</a>. Enter para agregar rápido.</p>
+        <p className="cd-hint mt-2">Tip: el tema es opcional y sale de la agenda de {comite.nombre}. Enter para agregar rápido.</p>
       </div>
 
       {/* Controles */}
@@ -1814,29 +1881,9 @@ function App() {
 
   // Acciones agenda
   // Completado y "En proceso" son excluyentes: marcar uno quita el otro
-  // Un tema con tareas abiertas en el planner no se completa en silencio: se pregunta
-  // y, si se confirma, sus tareas pasan a "Hecho" en la misma escritura.
-  const toggleAgenda = (itemId) => {
-    const item = comite.agenda.find((a) => a.id === itemId);
-    const delTema = (t) => t.comiteId === comite.id && t.temaId === itemId && t.estado !== "hecho";
-    const abiertas = item && !item.done ? tareas.filter(delTema) : [];
-    if (abiertas.length > 0) {
-      const ok = window.confirm(
-        `Este tema tiene ${abiertas.length} tarea(s) abierta(s) en el Planner:\n\n` +
-        abiertas.map((t) => `• ${t.text}${t.resp ? ` (${t.resp})` : ""}`).join("\n") +
-        `\n\n¿Completar el tema y marcar esas tareas como hechas?`
-      );
-      if (!ok) return;
-    }
-    save({
-      ...data,
-      ...(abiertas.length ? { tareas: tareas.map((t) => (delTema(t) ? { ...t, estado: "hecho" } : t)) } : {}),
-      comites: data.comites.map((c) => (c.id === comite.id ? {
-        ...c,
-        agenda: c.agenda.map((a) => (a.id === itemId ? { ...a, done: a.done ? false : true, status: a.status === "proceso" ? undefined : a.status } : a)),
-      } : c)),
-    });
-  };
+  const toggleAgenda = (itemId) => updateComite(comite.id, (c) => ({
+    ...c, agenda: c.agenda.map((a) => (a.id === itemId ? { ...a, done: a.done ? false : true, status: a.status === "proceso" ? undefined : a.status } : a)),
+  }));
   const toggleProceso = (itemId) => updateComite(comite.id, (c) => ({
     ...c, agenda: c.agenda.map((a) => (a.id === itemId ? { ...a, status: a.status === "proceso" ? undefined : "proceso", done: a.status === "proceso" ? a.done : false } : a)),
   }));
@@ -1986,11 +2033,10 @@ function App() {
             </div>
           )}
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-5">
             <SummaryCard value={comite.agenda.length} label="Temas en agenda" icon={ListChecks} />
             <SummaryCard value={doneCount} label="Completados" icon={CheckCircle2} />
             <SummaryCard value={comite.nuevos.length} label="Temas nuevos" icon={PlusCircle} />
-            <SummaryCard value={tareasPend} label={tareasVenc ? `Tareas · ${tareasVenc} vencida(s)` : "Tareas pendientes"} icon={Kanban} alert={tareasVenc > 0} onClick={goPlanner} />
             <SummaryCard value={huCount} label="HU liberadas" icon={Sparkles} />
             <SummaryCard value={issueCount} label="Issues resueltos" icon={Bug} />
           </div>
@@ -2004,13 +2050,15 @@ function App() {
           <TabBtn active={tab === "agenda"} onClick={() => setTab("agenda")} icon={ListChecks}>Agenda</TabBtn>
           <TabBtn active={tab === "nuevos"} onClick={() => setTab("nuevos")} icon={PlusCircle}>Nuevos temas</TabBtn>
           <TabBtn active={tab === "release"} onClick={() => setTab("release")} icon={Sparkles}>Release{comite.release ? ` ${comite.release.version}` : ""}</TabBtn>
+          <TabBtn active={tab === "resumen"} onClick={() => setTab("resumen")} icon={ClipboardSummary}>Resumen</TabBtn>
         </div>
       </div>
 
       <main className="max-w-4xl mx-auto px-5 py-6">
-        {tab === "agenda" && <AgendaView comite={comite} tareas={tareas} customCats={customCats} miembros={miembros} onToggle={toggleAgenda} onToggleProceso={toggleProceso} onTogglePrio={togglePrio} onAddTarea={addTarea(comite.id)} onUpdateTarea={updateTarea} />}
+        {tab === "agenda" && <AgendaView comite={comite} customCats={customCats} onToggle={toggleAgenda} onToggleProceso={toggleProceso} onTogglePrio={togglePrio} />}
         {tab === "nuevos" && <NuevosView comite={comite} customCats={customCats} onAdd={addNuevo} onRemove={removeNuevo} onToggle={toggleNuevo} onCreateCat={createCat} />}
         {tab === "release" && <ReleaseView comite={comite} />}
+        {tab === "resumen" && <ResumenView comite={comite} customCats={customCats} huCount={huCount} issueCount={issueCount} />}
       </main>
 
       <footer className="max-w-4xl mx-auto px-5 pb-8 text-center text-xs text-slate-400">

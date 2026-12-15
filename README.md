@@ -31,17 +31,19 @@ service cloud.firestore {
 - Cualquier persona con el enlace puede leer y escribir en la agenda. Para restringirlo al equipo, agregar Firebase Authentication (inicio de sesión con Google) y ajustar las reglas.
 - Para actualizar la app: edita/reemplaza `index.html` en el repositorio y GitHub Pages se redespliega solo.
 
+## Resumen del comité
+
+La pestaña **Resumen** de la sección Comité muestra lo relevante del comité que se está viendo: cifras, temas completados, temas abiertos de prioridad alta, temas que esperan cotización, reunión o respuesta, avance por área, temas nuevos propuestos y el release. Se calcula de los datos del comité y no guarda nada.
+
 ## Planner de tareas
 
 La app tiene dos secciones, que se cambian desde la barra superior:
 
 - **Planner** (`#/planner`, la que abre por defecto): tablero único y continuo de tareas del equipo, a página completa. No depende del mes.
-- **Comité** (`#/comite`): el comité mensual, con Agenda, Nuevos temas y Release.
+- **Comité** (`#/comite`): el comité mensual, con Agenda, Nuevos temas, Release y Resumen. No muestra tareas del Planner.
 
 - **Tareas**: texto, responsable, fecha límite y tema de la agenda asociado (opcional). Estados: Por hacer, En proceso, Bloqueado y Hecho.
 - **Vistas**: Tablero (Kanban con arrastrar y soltar), Por responsable y Esta semana (vencidas, hoy y próximos 7 días).
-- **Desde la agenda**: cada tema tiene un botón "Tarea" para crear tareas ligadas a él; el tema muestra el avance (hechas/total) y la lista de sus tareas.
-- **Regla de cierre**: al completar un tema con tareas abiertas se pide confirmación y, si se acepta, esas tareas pasan a Hecho.
 - **Cierre de mes**: las tareas se quedan en el tablero. Las pendientes ligadas a un tema que pasa al comité siguiente siguen ligadas a ese tema; si el tema se completó, quedan sin tema.
 - **Azure DevOps**: si el texto de una tarea o de un tema contiene `HU 12345`, se enlaza al work item en `dev.azure.com/sincosoftsas/FE`. Las referencias `HD` se resaltan sin enlace.
 - **Mis tareas**: el selector "Yo soy" guarda tu nombre solo en el navegador (localStorage) y activa el filtro de tus tareas al abrir el Planner.
