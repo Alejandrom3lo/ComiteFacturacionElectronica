@@ -17,200 +17,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<!-- Serif de los títulos del Planner (Claude Design). Si no carga, se usa Georgia/Palatino. -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" />
-
 <style>
   body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-
-  /* ================================================================
-     CLAUDE DESIGN — solo aplica dentro de .cd (página Planner)
-     Marfil cálido, líneas finas, títulos en serif y acento arcilla.
-     Los componentes compartidos con la Agenda (TaskForm, FilterChip,
-     RefText) llevan clases "gancho" cd-* que fuera de .cd no hacen nada.
-     ================================================================ */
-  .cd {
-    --cd-bg: #FAF9F5;
-    --cd-surface: #FFFFFF;
-    --cd-sunken: #F0EEE6;
-    --cd-line: #E8E6DC;
-    --cd-line-strong: #D1CFC5;
-    --cd-ink: #141413;
-    --cd-ink-2: #5E5D59;
-    --cd-ink-3: #73726C;
-    --cd-ink-4: #A3A199;
-    --cd-clay: #D97757;
-    --cd-clay-strong: #C15F3C;
-    --cd-clay-deep: #A94F30;
-    --cd-clay-soft: #F6E4DC;
-    --cd-clay-line: #EBCFC3;
-    --cd-sky: #6A9BCC;   --cd-sky-soft: #E4EDF6;   --cd-sky-ink: #2F5F8F;   --cd-sky-line: #C9DAEC;
-    --cd-olive: #788C5D; --cd-olive-soft: #E7ECDD; --cd-olive-ink: #4C5F35; --cd-olive-line: #D0DABD;
-    --cd-ochre: #C4923A; --cd-ochre-soft: #F5EAD3; --cd-ochre-ink: #7D5A14; --cd-ochre-line: #E8D5AC;
-    --cd-red: #BF4D43;   --cd-red-soft: #F8E6E2;   --cd-red-ink: #9A3A31;   --cd-red-line: #EDCBC5;
-    --cd-serif: "Source Serif 4", "Tiempos Text", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-    background: var(--cd-bg);
-    color: var(--cd-ink);
-    border: 1px solid var(--cd-line);
-    border-radius: 18px;
-    padding: 24px;
-  }
-  @media (max-width: 640px) { .cd { padding: 16px; border-radius: 14px; } }
-  /* Planner a página completa: sin marco, ocupa todo el ancho y alto */
-  .cd.cd-page { border: 0; border-radius: 0; padding: 0; min-height: calc(100vh - 53px); }
-  .cd.cd-page .cd-page-inner { padding: 28px 32px 48px; }
-  @media (max-width: 640px) { .cd.cd-page .cd-page-inner { padding: 18px 16px 32px; } }
-
-  /* Barra superior: cambia entre Planner y Comité */
-  .app-nav { position: sticky; top: 0; z-index: 30; background: #141413; color: #FAF9F5; }
-  .app-nav-inner { display: flex; align-items: center; gap: 12px; padding: 8px 32px; min-height: 53px; }
-  @media (max-width: 640px) { .app-nav-inner { padding: 8px 16px; } }
-  .app-nav-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; min-width: 0; }
-  .app-nav-brand img { width: 28px; height: 28px; }
-  .app-nav-brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  @media (max-width: 640px) { .app-nav-brand span { display: none; } }
-  .app-nav-links { display: flex; gap: 4px; margin-left: auto; background: rgba(255,255,255,.08); border-radius: 10px; padding: 3px; }
-  .app-nav-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 8px; color: #D1CFC5; text-decoration: none; transition: background .15s, color .15s; }
-  .app-nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
-  .app-nav-link.is-on { background: #FAF9F5; color: #141413; }
-  .app-nav-link:focus-visible { outline: 2px solid #D97757; outline-offset: 2px; }
-  .app-nav-badge { font-size: 11px; font-variant-numeric: tabular-nums; padding: 0 6px; border-radius: 999px; background: #D97757; color: #fff; }
-  .cd button:focus-visible, .cd a:focus-visible { outline: 2px solid var(--cd-clay); outline-offset: 2px; }
-  .cd input[type="checkbox"] { accent-color: var(--cd-clay-strong); }
-
-  /* Estados de tarea: cada uno define su tinta, fondo y línea */
-  .cd .cd-st-todo      { --st: #87867F;          --st-bg: var(--cd-sunken);     --st-fg: var(--cd-ink-2);     --st-line: #E0DDD0; }
-  .cd .cd-st-proceso   { --st: var(--cd-sky);    --st-bg: var(--cd-sky-soft);   --st-fg: var(--cd-sky-ink);   --st-line: var(--cd-sky-line); }
-  .cd .cd-st-bloqueado { --st: var(--cd-ochre);  --st-bg: var(--cd-ochre-soft); --st-fg: var(--cd-ochre-ink); --st-line: var(--cd-ochre-line); }
-  .cd .cd-st-hecho     { --st: var(--cd-olive);  --st-bg: var(--cd-olive-soft); --st-fg: var(--cd-olive-ink); --st-line: var(--cd-olive-line); }
-  .cd .cd-st-icon { color: var(--st); }
-
-  /* Tipografía */
-  .cd .cd-title { font-family: var(--cd-serif); font-size: 30px; line-height: 1.15; font-weight: 500; letter-spacing: -0.015em; }
-  .cd .cd-sub   { font-size: 14px; color: var(--cd-ink-2); margin-top: 2px; }
-  .cd .cd-h3    { font-family: var(--cd-serif); font-size: 16px; line-height: 1.3; font-weight: 600; letter-spacing: -0.005em; }
-  .cd .cd-hint  { font-size: 12px; color: var(--cd-ink-3); }
-  .cd .cd-count { font-size: 12px; color: var(--cd-ink-3); font-variant-numeric: tabular-nums; }
-
-  /* Resumen */
-  .cd .cd-stat { text-align: left; background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: 12px; padding: 12px 14px; }
-  .cd .cd-stat-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--cd-ink-2); }
-  .cd .cd-stat-num { font-family: var(--cd-serif); font-size: 30px; line-height: 1.1; font-weight: 500; margin-top: 4px; font-variant-numeric: lining-nums tabular-nums; }
-  .cd button.cd-stat { cursor: pointer; transition: border-color .15s, background-color .15s; }
-  .cd button.cd-stat:hover { border-color: var(--cd-line-strong); }
-  .cd .cd-stat.is-alert { background: var(--cd-red-soft); border-color: var(--cd-red-line); }
-  .cd .cd-stat.is-alert .cd-stat-label, .cd .cd-stat.is-alert .cd-stat-num { color: var(--cd-red-ink); }
-  .cd button.cd-stat.is-alert:hover { border-color: var(--cd-red); }
-
-  /* Tarjetas y grupos */
-  .cd .cd-card { background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: 14px; }
-  .cd .cd-accent { color: var(--cd-clay-strong); }
-  .cd .cd-group { background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: 14px; overflow: hidden; }
-  .cd .cd-group-head { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--cd-sunken); border-bottom: 1px solid var(--cd-line); color: var(--cd-ink); }
-  .cd .cd-group-head.cd-gh-danger { background: var(--cd-red-soft);   color: var(--cd-red-ink);   border-color: var(--cd-red-line); }
-  .cd .cd-group-head.cd-gh-warn   { background: var(--cd-ochre-soft); color: var(--cd-ochre-ink); border-color: var(--cd-ochre-line); }
-  .cd .cd-group-head.cd-gh-info   { background: var(--cd-sky-soft);   color: var(--cd-sky-ink);   border-color: var(--cd-sky-line); }
-  .cd .cd-group-head.cd-gh-ok     { background: var(--cd-olive-soft); color: var(--cd-olive-ink); border-color: var(--cd-olive-line); }
-  .cd .cd-group-head .cd-count { color: inherit; opacity: .75; }
-  .cd .cd-group ul > li + li { border-top: 1px solid var(--cd-sunken); }
-  .cd .cd-row { padding: 12px 16px; transition: background-color .15s; }
-  .cd .cd-row:hover { background: var(--cd-bg); }
-  .cd .cd-empty { text-align: center; padding: 40px 16px; border: 1px dashed var(--cd-line-strong); border-radius: 14px; color: var(--cd-ink-2); }
-  .cd .cd-empty svg { color: var(--cd-ink-4); }
-
-  /* Selector de vista (segmentado) */
-  .cd .cd-seg { display: inline-flex; gap: 2px; background: var(--cd-sunken); border-radius: 10px; padding: 3px; }
-  .cd .cd-seg-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 8px; color: var(--cd-ink-2); white-space: nowrap; transition: color .15s, background-color .15s; }
-  .cd .cd-seg-btn:hover { color: var(--cd-ink); }
-  .cd .cd-seg-btn.is-on { background: var(--cd-surface); color: var(--cd-ink); box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 0 0 1px rgba(20,20,19,.04); }
-  @media (max-width: 640px) {
-    .cd .cd-seg { display: flex; align-self: stretch; max-width: 100%; overflow-x: auto; }
-    .cd .cd-seg-btn { flex: 1 0 auto; justify-content: center; gap: 4px; padding: 6px 8px; font-size: 12px; }
-  }
-
-  /* Tablero */
-  .cd .cd-col { background: var(--cd-sunken); border: 1px solid transparent; border-radius: 14px; transition: border-color .15s, box-shadow .15s; }
-  .cd .cd-col.is-over { border-color: var(--cd-clay); box-shadow: 0 0 0 3px rgba(217,119,87,.18); }
-  .cd .cd-col-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; }
-  .cd .cd-task { background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: 10px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(20,20,19,.04); transition: border-color .15s, box-shadow .15s, opacity .15s; }
-  .cd .cd-task[draggable="true"] { cursor: grab; }
-  .cd .cd-task[draggable="true"]:active { cursor: grabbing; }
-  .cd .cd-task:hover { border-color: var(--cd-line-strong); box-shadow: 0 2px 6px rgba(20,20,19,.06); }
-  .cd .cd-task.is-overdue { border-color: var(--cd-red-line); }
-  .cd .cd-task.is-dragging { opacity: .4; }
-  .cd .cd-task.is-editing { border-color: var(--cd-clay); }
-  .cd .cd-task-actions { display: flex; align-items: center; gap: 2px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--cd-sunken); }
-  .cd .cd-text { font-size: 14px; line-height: 1.4; color: var(--cd-ink); }
-  .cd .cd-text.is-done { color: var(--cd-ink-3); text-decoration: line-through; }
-
-  /* Botones de icono */
-  .cd .cd-icon-btn { padding: 4px; border-radius: 6px; color: var(--cd-ink-4); transition: color .15s, background-color .15s; }
-  .cd .cd-icon-btn:hover:not(:disabled) { color: var(--cd-ink); background: var(--cd-sunken); }
-  .cd .cd-icon-btn:disabled { opacity: .3; cursor: default; }
-  .cd .cd-icon-btn.is-ok:hover     { color: var(--cd-olive-ink);   background: var(--cd-olive-soft); }
-  .cd .cd-icon-btn.is-danger:hover { color: var(--cd-red);         background: var(--cd-red-soft); }
-  .cd .cd-icon-btn.is-accent:hover, .cd .cd-icon-btn.is-on { color: var(--cd-clay-strong); background: var(--cd-clay-soft); }
-
-  /* Insignias */
-  .cd .cd-b-neutral { background: var(--cd-sunken);     color: var(--cd-ink-2);     border-color: var(--cd-line); }
-  .cd .cd-b-outline { background: transparent;          color: var(--cd-ink-2);     border-color: var(--cd-line-strong); }
-  .cd .cd-b-muted   { background: transparent;          color: var(--cd-ink-3);     border-color: var(--cd-line); }
-  .cd .cd-b-danger  { background: var(--cd-red-soft);   color: var(--cd-red-ink);   border-color: var(--cd-red-line); }
-  .cd .cd-b-warn    { background: var(--cd-ochre-soft); color: var(--cd-ochre-ink); border-color: var(--cd-ochre-line); }
-  .cd .cd-pill { background: var(--st-bg); color: var(--st-fg); border: 1px solid var(--st-line); border-radius: 999px; font-size: 12px; font-weight: 500; padding: 4px 8px; cursor: pointer; }
-  .cd .cd-pill:focus { outline: none; box-shadow: 0 0 0 3px rgba(217,119,87,.3); }
-
-  /* Ganchos de componentes compartidos (ganan a las utilidades de Tailwind por especificidad) */
-  .cd .cd-input { background: var(--cd-surface); border-color: var(--cd-line-strong); color: var(--cd-ink); border-radius: 8px; }
-  .cd .cd-input::placeholder { color: var(--cd-ink-3); }
-  .cd .cd-input:focus { border-color: var(--cd-clay); --tw-ring-color: rgba(217,119,87,.3); }
-  .cd .cd-btn-primary { background: var(--cd-clay-strong); color: #fff; border-radius: 8px; }
-  .cd .cd-btn-primary:hover { background: var(--cd-clay-deep); }
-  .cd .cd-btn-primary:disabled { background: var(--cd-clay-strong); }
-  .cd .cd-btn-ghost { color: var(--cd-ink-2); border-radius: 8px; }
-  .cd .cd-btn-ghost:hover { background: var(--cd-sunken); color: var(--cd-ink); }
-
-  /* Diálogo de edición de tarea */
-  .cd .cd-modal-back { position: fixed; inset: 0; z-index: 50; background: rgba(20,20,19,.45); display: flex; align-items: center; justify-content: center; padding: 16px; animation: cd-fade .12s ease-out; }
-  .cd .cd-modal { background: var(--cd-surface); border: 1px solid var(--cd-line); border-radius: 16px; width: 100%; max-width: 560px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(20,20,19,.28); animation: cd-pop .14s ease-out; }
-  .cd .cd-modal-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px 12px; border-bottom: 1px solid var(--cd-line); }
-  .cd .cd-modal-title { font-family: var(--cd-serif); font-size: 20px; font-weight: 500; line-height: 1.2; }
-  .cd .cd-modal-body { padding: 16px 20px; overflow-y: auto; display: grid; gap: 16px; }
-  .cd .cd-modal-foot { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--cd-line); background: var(--cd-bg); border-radius: 0 0 16px 16px; }
-  .cd .cd-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--cd-ink-2); margin-bottom: 6px; }
-  .cd .cd-field { width: 100%; padding: 9px 12px; font-size: 14px; border: 1px solid var(--cd-line-strong); border-radius: 8px; background: var(--cd-surface); color: var(--cd-ink); min-width: 0; }
-  .cd .cd-field:focus { outline: none; border-color: var(--cd-clay); box-shadow: 0 0 0 3px rgba(217,119,87,.25); }
-  .cd .cd-field.is-invalid { border-color: var(--cd-red); box-shadow: 0 0 0 3px rgba(191,77,67,.18); }
-  .cd .cd-error { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--cd-red-ink); }
-  .cd textarea.cd-field { resize: vertical; min-height: 76px; line-height: 1.45; }
-  .cd .cd-state-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .cd .cd-state-opt { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; font-size: 13px; font-weight: 500; border: 1px solid var(--cd-line-strong); border-radius: 8px; background: var(--cd-surface); color: var(--cd-ink-2); transition: background .12s, border-color .12s; }
-  .cd .cd-state-opt:hover { background: var(--cd-bg); }
-  .cd .cd-state-opt.is-on { background: var(--st-bg); border-color: var(--st); color: var(--st-fg); box-shadow: inset 0 0 0 1px var(--st); }
-  .cd .cd-quick { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--cd-line-strong); color: var(--cd-ink-2); background: var(--cd-surface); }
-  .cd .cd-quick:hover { background: var(--cd-sunken); color: var(--cd-ink); }
-  .cd .cd-quick.is-on { background: var(--cd-clay-soft); border-color: var(--cd-clay-line); color: var(--cd-clay-deep); }
-  .cd .cd-btn-danger { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; font-size: 14px; border-radius: 8px; color: var(--cd-red-ink); }
-  .cd .cd-btn-danger:hover { background: var(--cd-red-soft); }
-  @media (max-width: 520px) {
-    .cd .cd-state-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .cd .cd-modal-back { align-items: flex-end; padding: 0; }
-    .cd .cd-modal { border-radius: 16px 16px 0 0; max-height: 92vh; }
-    .cd .cd-modal-foot { border-radius: 0; }
-  }
-  @keyframes cd-fade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes cd-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .cd .cd-modal-back, .cd .cd-modal { animation: none; } }
-  .cd .cd-form-compact { background: var(--cd-sunken); border-color: var(--cd-line); border-radius: 10px; }
-  .cd .cd-chip { background: transparent; color: var(--cd-ink-2); border-color: var(--cd-line-strong); }
-  .cd .cd-chip:not(.cd-chip-on):not(.cd-chip-accent):hover { border-color: var(--cd-ink-3); color: var(--cd-ink); }
-  .cd .cd-chip.cd-chip-on { background: var(--cd-ink); color: var(--cd-bg); border-color: var(--cd-ink); }
-  .cd .cd-chip.cd-chip-accent { background: var(--cd-clay-strong); color: #fff; border-color: var(--cd-clay-strong); }
-  .cd .cd-ref-hu { color: var(--cd-clay-deep); background: var(--cd-clay-soft); border-color: var(--cd-clay-line); }
-  .cd .cd-ref-hu:hover { background: #F0D5C9; }
-  .cd .cd-ref-hd { color: var(--cd-ink-2); background: var(--cd-sunken); border-color: var(--cd-line); }
 </style>
 </head>
 <body class="bg-slate-100">
@@ -297,15 +105,6 @@ const ArrowUp = makeIcon(<><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></>);
 const ArrowDown = makeIcon(<><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></>);
 const ArrowUpDown = makeIcon(<><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></>);
 const ClipboardSummary = makeIcon(<><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M8 11h8"/><path d="M8 15h5"/></>);
-const Kanban = makeIcon(<><path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/></>);
-const Pencil = makeIcon(<><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></>);
-const User = makeIcon(<><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>);
-const Circle = makeIcon(<circle cx="12" cy="12" r="10"/>);
-const Ban = makeIcon(<><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></>);
-const ArrowRight = makeIcon(<><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></>);
-const ArrowLeft = makeIcon(<><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></>);
-const AlertCircle = makeIcon(<><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></>);
-const LayoutList = makeIcon(<><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 4h7"/><path d="M14 9h7"/><path d="M14 15h7"/><path d="M14 20h7"/></>);
 
 /* ---------- CATEGORÍAS / ESTADOS ---------- */
 const CATS = {
@@ -342,70 +141,6 @@ const CAT_PALETTE = [
 ];
 
 const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-
-/* ---------- PLANNER: ESTADOS DE TAREA Y UTILIDADES ----------
-   El Planner es un tablero único y continuo: las tareas viven en data.tareas,
-   fuera de los comités mensuales:
-   { id, text, resp, due ("AAAA-MM-DD" | null), hora ("HH:MM" | null), estado, ts,
-     comiteId + temaId (tema de la agenda de ese comité al que está ligada | null) }
-   Los responsables disponibles viven en data.miembros (lista de nombres). */
-const TASK_STATES = {
-  todo:      { label: "Por hacer",  color: "bg-slate-100 text-slate-600 border-slate-200",   head: "bg-slate-100 text-slate-700",   dot: "text-slate-400",   icon: Circle,       cd: "cd-st-todo" },
-  proceso:   { label: "En proceso", color: "bg-sky-100 text-sky-700 border-sky-200",         head: "bg-sky-100 text-sky-800",       dot: "text-sky-500",     icon: RefreshCw,    cd: "cd-st-proceso" },
-  bloqueado: { label: "Bloqueado",  color: "bg-amber-100 text-amber-800 border-amber-200",   head: "bg-amber-100 text-amber-800",   dot: "text-amber-500",   icon: Ban,          cd: "cd-st-bloqueado" },
-  hecho:     { label: "Hecho",      color: "bg-emerald-100 text-emerald-700 border-emerald-200", head: "bg-emerald-100 text-emerald-800", dot: "text-emerald-500", icon: CheckCircle2, cd: "cd-st-hecho" },
-};
-/* "cd" es la clase del estado en el tema Claude Design del Planner (ver <style>, bloque .cd) */
-const TASK_ORDER = ["todo", "proceso", "bloqueado", "hecho"];
-const SEED_MIEMBROS = ["Ximena", "Fabián Núñez", "Michael Lozano", "Didier"];
-
-const todayISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-const fmtDue = (iso) => {
-  if (!iso) return "";
-  const [, m, d] = iso.split("-").map(Number);
-  return `${d} ${MONTHS[m - 1].slice(0, 3).toLowerCase()}`;
-};
-/* Hora límite: t.hora ("HH:MM", 24 h) acompaña a t.due. Las tareas anteriores no la
-   tienen y vencen al terminar el día. */
-const nowHM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-const fmtHora = (hm) => {
-  if (!hm) return "";
-  const [h, m] = hm.split(":").map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a. m." : "p. m."}`;
-};
-const isOverdue = (t) => {
-  if (!t.due || t.estado === "hecho") return false;
-  const hoy = todayISO();
-  return t.due < hoy || (t.due === hoy && !!t.hora && t.hora < nowHM());
-};
-const isDueToday = (t) => !!t.due && t.estado !== "hecho" && t.due === todayISO() && !isOverdue(t);
-/* Orden dentro de una columna: vencidas primero, luego por fecha y hora, al final sin fecha */
-const sortTareas = (a, b) => {
-  if (!!a.due !== !!b.due) return a.due ? -1 : 1;
-  if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
-  if (a.due && (a.hora || "") !== (b.hora || "")) return (a.hora || "99:99") < (b.hora || "99:99") ? -1 : 1;
-  return (a.id || 0) - (b.id || 0);
-};
-/* Responsables: los registrados más cualquier nombre ya usado en agenda o tareas */
-function allMiembros(data, comite, tareas) {
-  const set = new Set(data.miembros || SEED_MIEMBROS);
-  (comite.agenda || []).forEach((a) => (a.resp || []).forEach((r) => set.add(r)));
-  (tareas || []).forEach((t) => t.resp && set.add(t.resp));
-  return [...set];
-}
-/* Tareas del tablero único. Los documentos anteriores las guardaban dentro de cada
-   comité (comite.tareas) y copiaban las pendientes al cerrar el mes con el mismo id:
-   mientras no exista data.tareas se unen todas y gana la copia del comité más reciente.
-   La primera escritura de una tarea deja data.tareas guardado. */
-function getTareas(data) {
-  if (Array.isArray(data.tareas)) return data.tareas;
-  const porId = new Map();
-  (data.comites || []).forEach((c) => (c.tareas || []).forEach((t) => porId.set(t.id, { ...t, comiteId: c.id })));
-  return [...porId.values()];
-}
 
 /* ---------- SEED: COMITÉ JUNIO 2026 ---------- */
 const JUNIO_AGENDA = [
@@ -514,12 +249,10 @@ const SEED_NUEVOS = [
 ];
 
 /* ---------- LÓGICA DE COMITÉS ---------- */
-function carryOver(prev, nombre, idMap = {}) {
-  // Los temas se renumeran en el nuevo comité; idMap (id anterior → id nuevo) permite
-  // a quien llama volver a ligar las tareas del Planner a su tema
-  const fromAgenda = prev.agenda.filter((a) => !a.done).map((a, i) => {
+function carryOver(prev, nombre) {
+  // Los temas se renumeran en el nuevo comité
+  const fromAgenda = prev.agenda.filter((a) => !a.done).map((a) => {
     const { done, ...rest } = a;
-    idMap[a.id] = i + 1;
     return { ...rest };
   });
   const fromNuevos = prev.nuevos.map((n) => ({
@@ -537,7 +270,7 @@ function buildSeed() {
   const julio = carryOver(junio, "Julio 2026");
   julio.id = "jul2026";
   julio.agenda.push({ id: julio.agenda.length + 1, cat: "comercial", text: "Revisión de la integración con el proveedor para aceptación o rechazo de facturas de fiducias", resp: ["Ximena"] });
-  return { categorias: SEED_CATS, miembros: SEED_MIEMBROS, activoId: "jul2026", comites: [junio, julio], tareas: [] };
+  return { categorias: SEED_CATS, activoId: "jul2026", comites: [junio, julio] };
 }
 
 function resolveCat(key, customCats) {
@@ -799,8 +532,7 @@ function FilterChip({ active, onClick, children, subtle }) {
   const base = "text-xs px-3 py-1 rounded-full border transition-colors cursor-pointer";
   const on = subtle ? "bg-slate-700 text-white border-slate-700" : "bg-blue-600 text-white border-blue-600";
   const off = "bg-white text-slate-600 border-slate-300 hover:border-slate-400";
-  const cd = `cd-chip ${active ? (subtle ? "cd-chip-on" : "cd-chip-accent") : ""}`; // solo actúa dentro de .cd (Planner)
-  return <button onClick={onClick} className={`${base} ${active ? on : off} ${cd}`}>{children}</button>;
+  return <button onClick={onClick} className={`${base} ${active ? on : off}`}>{children}</button>;
 }
 
 /* ---------- NUEVOS TEMAS VIEW ---------- */
@@ -1146,113 +878,6 @@ function ReleaseView({ comite }) {
   );
 }
 
-/* ---------- PLANNER: FORMULARIO DE TAREA ----------
-   Se usa en la página Planner.
-   onSubmit recibe { text, resp, due, temaId, newMember }: newMember viene cuando el
-   responsable se escribió por primera vez, para guardarlo en data.miembros en el mismo save. */
-function TaskForm({ miembros, agenda, customCats, onSubmit, onCancel, compact, defaultTema, initial, submitLabel }) {
-  const [text, setText] = useState(initial ? initial.text : "");
-  const [resp, setResp] = useState(initial && initial.resp ? initial.resp : "");
-  const [newResp, setNewResp] = useState("");
-  const [due, setDue] = useState(initial && initial.due ? initial.due : "");
-  const [hora, setHora] = useState(initial && initial.hora ? initial.hora : "");
-  const [temaId, setTemaId] = useState(initial && initial.temaId != null ? String(initial.temaId) : defaultTema != null ? String(defaultTema) : "");
-
-  // Una tarea con fecha límite tiene que llevar también la hora
-  const faltaHora = !!due && !hora;
-  const ready = text.trim() && (resp !== "__new__" || newResp.trim()) && !faltaHora;
-  const editing = !!initial;
-
-  const submit = () => {
-    if (!ready) return;
-    const r = resp === "__new__" ? newResp.trim() : resp;
-    onSubmit({
-      text: text.trim(),
-      resp: r || null,
-      due: due || null,
-      hora: due ? hora : null,
-      temaId: temaId ? Number(temaId) : null,
-      newMember: resp === "__new__" ? r : null,
-    });
-    if (editing) return;
-    setText("");
-    setDue("");
-    setHora("");
-    setTemaId(defaultTema != null ? String(defaultTema) : "");
-    if (resp === "__new__") { setResp(r); setNewResp(""); }
-  };
-
-  // Temas pendientes agrupados por área para el selector
-  const temasPorCat = useMemo(() => {
-    if (!agenda) return [];
-    const g = {};
-    agenda.filter((a) => !a.done || String(a.id) === temaId).forEach((a) => { (g[a.cat] = g[a.cat] || []).push(a); });
-    return Object.entries(g);
-  }, [agenda, temaId]);
-
-  // Las clases cd-* solo tienen efecto dentro de .cd (Planner con Claude Design)
-  const inputCls = "px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400 cd-input";
-
-  return (
-    <div className={compact ? "mt-2 bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-2 cd-form-compact" : "space-y-3"}>
-      <input
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => { if (e.key === "Enter") submit(); if (e.key === "Escape" && onCancel) onCancel(); }}
-        placeholder={compact ? "¿Qué hay que hacer para este tema?" : "Describe la tarea… (si incluye 'HU 12345' se enlaza a Azure DevOps)"}
-        autoFocus={compact || editing}
-        className={`w-full ${inputCls}`}
-      />
-      <div className="flex flex-col sm:flex-row gap-2">
-        {agenda && (
-          <select value={temaId} onChange={(e) => setTemaId(e.target.value)} className={`sm:flex-1 min-w-0 ${inputCls}`}>
-            <option value="">Sin tema asociado</option>
-            {temasPorCat.map(([k, items]) => (
-              <optgroup key={k} label={resolveCat(k, customCats).label}>
-                {items.map((a) => (
-                  <option key={a.id} value={a.id}>{String(a.id).padStart(2, "0")} · {a.text.length > 70 ? a.text.slice(0, 70) + "…" : a.text}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        )}
-        <select value={resp} onChange={(e) => setResp(e.target.value)} className={`sm:w-48 ${inputCls}`}>
-          <option value="">Sin responsable</option>
-          {miembros.map((m) => (<option key={m} value={m}>{m}</option>))}
-          <option value="__new__">+ Nuevo responsable…</option>
-        </select>
-        {resp === "__new__" && (
-          <input
-            value={newResp}
-            onChange={(e) => setNewResp(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
-            placeholder="Nombre"
-            autoFocus
-            className={`sm:w-40 ${inputCls}`}
-          />
-        )}
-        <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={`sm:w-40 ${inputCls}`} title="Fecha límite (opcional)" aria-label="Fecha límite" />
-        <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} disabled={!due}
-          className={`sm:w-32 ${inputCls} disabled:opacity-50 ${faltaHora ? "!border-rose-400" : ""}`}
-          title={faltaHora ? "Elige la hora límite" : due ? "Hora límite" : "Elige primero la fecha"} aria-label="Hora límite" aria-invalid={faltaHora} />
-        <button
-          onClick={submit}
-          disabled={!ready}
-          className="flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed cd-btn-primary"
-        >
-          {editing ? <CheckCircle2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />} {submitLabel || (editing ? "Guardar" : "Agregar")}
-        </button>
-        {onCancel && (
-          <button onClick={onCancel} className="flex items-center justify-center gap-1 px-3 py-2 text-sm rounded-lg text-slate-500 hover:bg-slate-100 cd-btn-ghost">
-            <X className="w-4 h-4" /> Cancelar
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* Enlaza referencias "HU 12345" a Azure DevOps (proyecto FE). Las HD (HelpDesk) se resaltan sin enlace. */
 const AZDO_WI_URL = "https://dev.azure.com/sincosoftsas/FE/_workitems/edit/";
 const REF_RE = /\b(HU|HD)\s*-?\s*(\d{4,7})\b/gi;
 function RefText({ text, className }) {
@@ -1265,544 +890,16 @@ function RefText({ text, className }) {
     if (kind === "HU") {
       parts.push(
         <a key={m.index} href={AZDO_WI_URL + m[2]} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}
-          className="font-mono text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-1 py-0.5 rounded hover:bg-blue-100 whitespace-nowrap cd-ref-hu"
+          className="font-mono text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-1 py-0.5 rounded hover:bg-blue-100 whitespace-nowrap"
           title={`Abrir HU ${m[2]} en Azure DevOps`}>HU {m[2]}</a>
       );
     } else {
-      parts.push(<span key={m.index} className="font-mono text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-1 py-0.5 rounded whitespace-nowrap cd-ref-hd">HD {m[2]}</span>);
+      parts.push(<span key={m.index} className="font-mono text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-1 py-0.5 rounded whitespace-nowrap">HD {m[2]}</span>);
     }
     last = m.index + m[0].length;
   }
   if (last < text.length) parts.push(text.slice(last));
   return <span className={className}>{parts}</span>;
-}
-
-/* Semana en curso: hoy + 7 días */
-const addDaysISO = (n) => {
-  const d = new Date(); d.setDate(d.getDate() + n);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-const WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-const weekdayOf = (iso) => { const [y, m, d] = iso.split("-").map(Number); return WEEKDAYS[new Date(y, m - 1, d).getDay()]; };
-
-/* Identidad local ("Mis tareas"): solo se recuerda en este navegador */
-const ME_KEY = "comiteFE.me";
-const loadMe = () => { try { return localStorage.getItem(ME_KEY) || ""; } catch (e) { return ""; } };
-const saveMe = (v) => { try { v ? localStorage.setItem(ME_KEY, v) : localStorage.removeItem(ME_KEY); } catch (e) {} };
-
-/* Insignias comunes de una tarea: tema, responsable y fecha límite */
-function TaskMeta({ t, tema, customCats, hideTema }) {
-  const overdue = isOverdue(t);
-  const today = isDueToday(t);
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {tema && !hideTema && (() => {
-        const C = resolveCat(tema.cat, customCats);
-        const CI = C.icon;
-        return (
-          <Badge className="cd-b-neutral max-w-full min-w-0">
-            <CI className="w-3 h-3 shrink-0" />
-            <span className="font-mono">{String(tema.id).padStart(2, "0")}</span>
-            <span className="truncate max-w-[180px] min-w-0" title={tema.text}>{tema.text}</span>
-          </Badge>
-        );
-      })()}
-      {t.resp && <Badge className="cd-b-outline"><Users className="w-3 h-3" />{t.resp}</Badge>}
-      {t.due && (
-        <Badge className={overdue ? "cd-b-danger" : today ? "cd-b-warn" : t.estado === "hecho" ? "cd-b-muted" : "cd-b-outline"}>
-          {overdue ? <AlertCircle className="w-3 h-3" /> : <Calendar className="w-3 h-3" />}
-          {overdue ? `Vencida · ${fmtDue(t.due)}` : today ? "Vence hoy" : fmtDue(t.due)}{t.hora ? ` · ${fmtHora(t.hora)}` : ""}
-        </Badge>
-      )}
-    </div>
-  );
-}
-
-/* ---------- PLANNER VIEW ---------- */
-/* comite es el comité actual: las tareas nuevas se ligan a temas de su agenda.
-   comites es el historial completo, para resolver el tema de tareas más antiguas. */
-function PlannerView({ tareas, comite, comites, customCats, miembros, onAdd, onUpdate, onRemove }) {
-  const [me, setMeState] = useState(loadMe);
-  const [mode, setMode] = useState("board"); // board | list | week
-  const [respFilter, setRespFilter] = useState(() => (loadMe() ? "__me__" : "all"));
-  const [showDone, setShowDone] = useState(false);
-  const [dragId, setDragId] = useState(null);
-  const [overCol, setOverCol] = useState(null);
-  const [editingId, setEditingId] = useState(null);
-
-  const setMe = (v) => { setMeState(v); saveMe(v); setRespFilter(v ? "__me__" : "all"); };
-
-  const comiteDe = (t) => comites.find((c) => c.id === t.comiteId) || comite;
-  const temaDe = (t) => (t.temaId != null ? comiteDe(t).agenda.find((a) => a.id === t.temaId) : null);
-
-  const counts = TASK_ORDER.reduce((acc, k) => { acc[k] = tareas.filter((t) => t.estado === k).length; return acc; }, {});
-  const vencidas = tareas.filter(isOverdue).length;
-
-  const visible = useMemo(() => tareas.filter((t) => {
-    if (respFilter === "__none__") return !t.resp;
-    if (respFilter === "__me__") return me && t.resp === me;
-    if (respFilter !== "all") return t.resp === respFilter;
-    return true;
-  }), [tareas, respFilter, me]);
-
-  const move = (t, dir) => {
-    const i = TASK_ORDER.indexOf(t.estado);
-    const n = TASK_ORDER[i + dir];
-    if (n) onUpdate(t.id, { estado: n });
-  };
-
-  const drop = (estado) => {
-    if (dragId != null) onUpdate(dragId, { estado });
-    setDragId(null);
-    setOverCol(null);
-  };
-
-  const saveEdit = (id, patch) => { onUpdate(id, patch); setEditingId(null); };
-
-  const formProps = { miembros, agenda: comite.agenda, customCats };
-  // Al editar, el selector de tema ofrece la agenda del comité al que pertenece la tarea
-  const rowProps = (t) => ({
-    t, tema: temaDe(t), customCats, formProps: { ...formProps, agenda: comiteDe(t).agenda },
-    editing: editingId === t.id,
-    onEdit: () => setEditingId(editingId === t.id ? null : t.id),
-    onSaveEdit: (patch) => saveEdit(t.id, patch),
-    onCancelEdit: () => setEditingId(null),
-    onEstado: (estado) => onUpdate(t.id, { estado }),
-    onRemove: () => onRemove(t.id),
-  });
-
-  const ModeBtn = ({ k, icon: I, children }) => (
-    <button onClick={() => setMode(k)} className={`cd-seg-btn ${mode === k ? "is-on" : ""}`}>
-      <I className="w-3.5 h-3.5" /> {children}
-    </button>
-  );
-
-  /* Toda la vista va dentro de .cd: el tema Claude Design definido en <style> */
-  return (
-    <div className="cd cd-page">
-     <div className="cd-page-inner space-y-5">
-      {/* Encabezado */}
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <div>
-          <h1 className="cd-title">Planner</h1>
-          <p className="cd-sub">Tablero continuo de tareas del equipo de Facturación Electrónica</p>
-        </div>
-        {tareas.length > 0 && <p className="cd-hint">{counts.hecho} de {tareas.length} tarea(s) hechas</p>}
-      </div>
-
-      {/* Resumen */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        {TASK_ORDER.map((k) => {
-          const S = TASK_STATES[k]; const SI = S.icon;
-          return (
-            <div key={k} className={`cd-stat ${S.cd}`}>
-              <div className="cd-stat-label"><SI className="w-3.5 h-3.5 cd-st-icon" />{S.label}</div>
-              <div className="cd-stat-num">{counts[k]}</div>
-            </div>
-          );
-        })}
-        <button onClick={() => setMode("week")} className={`cd-stat ${vencidas ? "is-alert" : ""}`} title="Ver la semana">
-          <div className="cd-stat-label"><AlertCircle className="w-3.5 h-3.5" />Vencidas</div>
-          <div className="cd-stat-num">{vencidas}</div>
-        </button>
-      </div>
-
-      {/* Nueva tarea */}
-      <div className="cd-card p-4">
-        <p className="flex items-center gap-2 cd-h3 mb-3">
-          <PlusCircle className="w-4 h-4 cd-accent" /> Nueva tarea
-        </p>
-        <TaskForm {...formProps} onSubmit={onAdd} />
-        <p className="cd-hint mt-2">Tip: el tema es opcional y sale de la agenda de {comite.nombre}. Enter para agregar rápido.</p>
-      </div>
-
-      {/* Controles */}
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-        <div className="cd-seg self-start">
-          <ModeBtn k="board" icon={Kanban}>Tablero</ModeBtn>
-          <ModeBtn k="list" icon={LayoutList}>Por responsable</ModeBtn>
-          <ModeBtn k="week" icon={Calendar}>Esta semana</ModeBtn>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {me && <FilterChip active={respFilter === "__me__"} onClick={() => setRespFilter(respFilter === "__me__" ? "all" : "__me__")}>Mis tareas</FilterChip>}
-          <FilterChip active={respFilter === "all"} onClick={() => setRespFilter("all")} subtle>Todos</FilterChip>
-          {miembros.map((m) => (
-            <FilterChip key={m} active={respFilter === m} onClick={() => setRespFilter(respFilter === m ? "all" : m)} subtle>{m}</FilterChip>
-          ))}
-          <FilterChip active={respFilter === "__none__"} onClick={() => setRespFilter(respFilter === "__none__" ? "all" : "__none__")} subtle>Sin responsable</FilterChip>
-        </div>
-        <div className="flex items-center gap-3 lg:ml-auto">
-          {mode !== "board" && (
-            <label className="flex items-center gap-1.5 cd-hint cursor-pointer select-none whitespace-nowrap">
-              <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} className="rounded" /> Mostrar hechas
-            </label>
-          )}
-          <label className="flex items-center gap-1.5 cd-hint whitespace-nowrap" title="Se recuerda solo en este navegador">
-            <User className="w-3.5 h-3.5" /> Yo soy
-            <select value={me} onChange={(e) => setMe(e.target.value)} className="text-xs border px-2 py-1 focus:outline-none focus:ring-2 cd-input">
-              <option value="">—</option>
-              {miembros.map((m) => (<option key={m} value={m}>{m}</option>))}
-            </select>
-          </label>
-        </div>
-      </div>
-
-      {tareas.length === 0 && (
-        <div className="cd-empty">
-          <Kanban className="w-8 h-8 mx-auto mb-2" />
-          <p className="cd-h3">Aún no hay tareas</p>
-          <p className="cd-hint mt-1">Crea la primera arriba o desde un tema de la agenda del Comité.</p>
-        </div>
-      )}
-
-      {/* Tablero Kanban */}
-      {tareas.length > 0 && mode === "board" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
-          {TASK_ORDER.map((k) => {
-            const S = TASK_STATES[k]; const SI = S.icon;
-            const items = visible.filter((t) => t.estado === k).sort(sortTareas);
-            const isOver = overCol === k && dragId != null;
-            return (
-              <div
-                key={k}
-                onDragOver={(e) => { e.preventDefault(); if (overCol !== k) setOverCol(k); }}
-                onDragLeave={() => setOverCol((c) => (c === k ? null : c))}
-                onDrop={() => drop(k)}
-                className={`cd-col ${S.cd} ${isOver ? "is-over" : ""}`}
-              >
-                <div className="cd-col-head">
-                  <SI className="w-4 h-4 cd-st-icon" />
-                  <h3 className="cd-h3">{S.label}</h3>
-                  <span className="ml-auto cd-count">{items.length}</span>
-                </div>
-                <div className="px-2 pb-2 space-y-2 min-h-[80px]">
-                  {items.length === 0 && <p className="cd-hint text-center py-4">{isOver ? "Suelta aquí" : "Sin tareas"}</p>}
-                  {items.map((t) => (
-                    <TaskCard key={t.id} {...rowProps(t)}
-                      dragging={dragId === t.id}
-                      onDragStart={() => setDragId(t.id)} onDragEnd={() => { setDragId(null); setOverCol(null); }}
-                      onMove={(dir) => move(t, dir)} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Lista por responsable */}
-      {tareas.length > 0 && mode === "list" && (() => {
-        const list = visible.filter((t) => showDone || t.estado !== "hecho");
-        const groups = {};
-        list.forEach((t) => { const key = t.resp || "__none__"; (groups[key] = groups[key] || []).push(t); });
-        const order = [...miembros.filter((m) => groups[m]), ...Object.keys(groups).filter((k) => k !== "__none__" && !miembros.includes(k))];
-        if (groups.__none__) order.push("__none__");
-        if (order.length === 0) return <p className="cd-sub py-8 text-center">No hay tareas que coincidan con el filtro.</p>;
-        return (
-          <div className="space-y-4">
-            {order.map((key) => {
-              const items = groups[key].sort((a, b) => TASK_ORDER.indexOf(a.estado) - TASK_ORDER.indexOf(b.estado) || sortTareas(a, b));
-              const pend = items.filter((t) => t.estado !== "hecho").length;
-              return (
-                <TaskGroup key={key} icon={Users} title={key === "__none__" ? "Sin responsable" : key} subtitle={`${pend} pendiente(s) · ${items.length} en total`}>
-                  {items.map((t) => <TaskRow key={t.id} {...rowProps(t)} />)}
-                </TaskGroup>
-              );
-            })}
-          </div>
-        );
-      })()}
-
-      {/* Esta semana: vencidas, hoy y próximos 7 días */}
-      {tareas.length > 0 && mode === "week" && (() => {
-        const today = todayISO();
-        const tomorrow = addDaysISO(1);
-        const limit = addDaysISO(7);
-        const pend = visible.filter((t) => showDone || t.estado !== "hecho");
-        const conFecha = pend.filter((t) => t.due && t.due <= limit).sort(sortTareas);
-        const sinFecha = pend.filter((t) => !t.due && t.estado !== "hecho");
-        const masTarde = pend.filter((t) => t.due && t.due > limit).length;
-        const groups = [];
-        const push = (key, title, cls, t) => {
-          let g = groups.find((x) => x.key === key);
-          if (!g) { g = { key, title, cls, items: [] }; groups.push(g); }
-          g.items.push(t);
-        };
-        conFecha.forEach((t) => {
-          if (t.estado !== "hecho" && t.due < today) push("venc", "Vencidas", "cd-gh-danger", t);
-          else if (t.due === today) push("hoy", `Hoy · ${weekdayOf(t.due)} ${fmtDue(t.due)}`, "cd-gh-warn", t);
-          else if (t.due === tomorrow) push(t.due, `Mañana · ${weekdayOf(t.due)} ${fmtDue(t.due)}`, "cd-gh-info", t);
-          else if (t.due < today) push("hechas", "Hechas con fecha pasada", "cd-gh-ok", t);
-          else push(t.due, `${weekdayOf(t.due)} ${fmtDue(t.due)}`, "", t);
-        });
-        return (
-          <div className="space-y-4">
-            {groups.length === 0 && (
-              <div className="cd-empty">
-                <Calendar className="w-8 h-8 mx-auto mb-2" />
-                <p className="cd-h3">Nada vence en los próximos 7 días{respFilter !== "all" ? " con este filtro" : ""}</p>
-              </div>
-            )}
-            {groups.map((g) => (
-              <TaskGroup key={g.key} icon={g.key === "venc" ? AlertCircle : Calendar} title={g.title} subtitle={`${g.items.length} tarea(s)`} headCls={g.cls}>
-                {g.items.map((t) => <TaskRow key={t.id} {...rowProps(t)} />)}
-              </TaskGroup>
-            ))}
-            {(sinFecha.length > 0 || masTarde > 0) && (
-              <p className="cd-hint text-center">
-                {sinFecha.length > 0 && `${sinFecha.length} pendiente(s) sin fecha límite`}
-                {sinFecha.length > 0 && masTarde > 0 && " · "}
-                {masTarde > 0 && `${masTarde} con fecha posterior a esta semana`}
-                {" · se ven en Tablero o Por responsable"}
-              </p>
-            )}
-          </div>
-        );
-      })()}
-     </div>
-
-      {(() => {
-        const t = editingId != null ? tareas.find((x) => x.id === editingId) : null;
-        if (!t) return null;
-        return (
-          <TaskEditDialog key={t.id} t={t} miembros={miembros} agenda={comiteDe(t).agenda} customCats={customCats}
-            onSave={(patch) => saveEdit(t.id, patch)}
-            onCancel={() => setEditingId(null)}
-            onRemove={() => { if (window.confirm("¿Eliminar esta tarea?")) { onRemove(t.id); setEditingId(null); } }} />
-        );
-      })()}
-    </div>
-  );
-}
-
-/* Diálogo para editar una tarea del Planner: todos los campos con su etiqueta,
-   estado incluido. onSave recibe el mismo patch que TaskForm más { estado }. */
-function TaskEditDialog({ t, tema, miembros, agenda, customCats, onSave, onCancel, onRemove }) {
-  const [text, setText] = useState(t.text);
-  const [estado, setEstado] = useState(TASK_STATES[t.estado] ? t.estado : "todo");
-  const [resp, setResp] = useState(t.resp || "");
-  const [newResp, setNewResp] = useState("");
-  const [due, setDue] = useState(t.due || "");
-  const [hora, setHora] = useState(t.hora || "");
-  const [temaId, setTemaId] = useState(t.temaId != null ? String(t.temaId) : "");
-  const textRef = useRef(null);
-
-  // Una tarea con fecha límite tiene que llevar también la hora
-  const faltaHora = !!due && !hora;
-  const ready = text.trim() && (resp !== "__new__" || newResp.trim()) && !faltaHora;
-  const submit = () => {
-    if (!ready) return;
-    const r = resp === "__new__" ? newResp.trim() : resp;
-    onSave({
-      text: text.trim().replace(/\s*\n+\s*/g, " "),
-      estado,
-      resp: r || null,
-      due: due || null,
-      hora: due ? hora : null,
-      temaId: temaId ? Number(temaId) : null,
-      newMember: resp === "__new__" ? r : null,
-    });
-  };
-
-  useEffect(() => {
-    const el = textRef.current;
-    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-    const onKey = (e) => { if (e.key === "Escape") onCancel(); };
-    document.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prevOverflow; };
-  }, []);
-
-  const temasPorCat = useMemo(() => {
-    const g = {};
-    (agenda || []).filter((a) => !a.done || String(a.id) === temaId).forEach((a) => { (g[a.cat] = g[a.cat] || []).push(a); });
-    return Object.entries(g);
-  }, [agenda, temaId]);
-
-  // Si el responsable guardado ya no está en la lista, se conserva como opción
-  const opcionesResp = t.resp && !miembros.includes(t.resp) ? [...miembros, t.resp] : miembros;
-  const quick = [["Hoy", todayISO()], ["Mañana", addDaysISO(1)], ["En una semana", addDaysISO(7)]];
-  const horas = ["08:00", "12:00", "14:00", "17:00"];
-
-  return (
-    <div className="cd-modal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
-      <div className="cd-modal" role="dialog" aria-modal="true" aria-labelledby="cd-edit-title">
-        <div className="cd-modal-head">
-          <Pencil className="w-4 h-4 cd-accent" />
-          <h2 id="cd-edit-title" className="cd-modal-title">Editar tarea</h2>
-          <button onClick={onCancel} className="ml-auto cd-icon-btn" title="Cerrar (Esc)"><X className="w-4 h-4" /></button>
-        </div>
-
-        <div className="cd-modal-body">
-          <div>
-            <label className="cd-label" htmlFor="cd-edit-text">Descripción</label>
-            <textarea
-              id="cd-edit-text" ref={textRef} rows={3} value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-              placeholder="¿Qué hay que hacer?"
-              className="cd-field"
-            />
-            <p className="cd-hint mt-1">Si incluye «HU 12345» se enlaza a Azure DevOps.</p>
-          </div>
-
-          <div>
-            <span className="cd-label">Estado</span>
-            <div className="cd-state-opts">
-              {TASK_ORDER.map((k) => {
-                const S = TASK_STATES[k]; const SI = S.icon;
-                return (
-                  <button key={k} type="button" onClick={() => setEstado(k)} aria-pressed={estado === k} className={`cd-state-opt ${S.cd} ${estado === k ? "is-on" : ""}`}>
-                    <SI className="w-3.5 h-3.5 cd-st-icon" /> {S.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="cd-label" htmlFor="cd-edit-resp"><User className="w-3.5 h-3.5" /> Responsable</label>
-              <select id="cd-edit-resp" value={resp} onChange={(e) => setResp(e.target.value)} className="cd-field">
-                <option value="">Sin responsable</option>
-                {opcionesResp.map((m) => (<option key={m} value={m}>{m}</option>))}
-                <option value="__new__">+ Nuevo responsable…</option>
-              </select>
-              {resp === "__new__" && (
-                <input value={newResp} onChange={(e) => setNewResp(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") submit(); }} placeholder="Nombre del responsable" autoFocus className="cd-field mt-2" />
-              )}
-            </div>
-            <div>
-              <label className="cd-label" htmlFor="cd-edit-due"><Calendar className="w-3.5 h-3.5" /> Fecha límite</label>
-              <input id="cd-edit-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} className="cd-field" />
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {quick.map(([label, iso]) => (
-                  <button key={label} type="button" onClick={() => setDue(iso)} className={`cd-quick ${due === iso ? "is-on" : ""}`}>{label}</button>
-                ))}
-                {due && <button type="button" onClick={() => { setDue(""); setHora(""); }} className="cd-quick">Sin fecha</button>}
-              </div>
-            </div>
-          </div>
-
-          {due && (
-            <div>
-              <label className="cd-label" htmlFor="cd-edit-hora"><Clock className="w-3.5 h-3.5" /> Hora límite</label>
-              <div className="flex flex-wrap items-center gap-2">
-                <input id="cd-edit-hora" type="time" value={hora} onChange={(e) => setHora(e.target.value)} aria-invalid={faltaHora}
-                  className={`cd-field ${faltaHora ? "is-invalid" : ""}`} style={{ width: 150 }} />
-                {horas.map((h) => (
-                  <button key={h} type="button" onClick={() => setHora(h)} className={`cd-quick ${hora === h ? "is-on" : ""}`}>{fmtHora(h)}</button>
-                ))}
-              </div>
-              {faltaHora && <p className="cd-error mt-1.5"><AlertCircle className="w-3.5 h-3.5" /> Elige la hora límite para poder guardar.</p>}
-            </div>
-          )}
-
-          <div>
-            <label className="cd-label" htmlFor="cd-edit-tema"><Tag className="w-3.5 h-3.5" /> Tema de la agenda</label>
-            <select id="cd-edit-tema" value={temaId} onChange={(e) => setTemaId(e.target.value)} className="cd-field">
-              <option value="">Sin tema asociado</option>
-              {temasPorCat.map(([k, items]) => (
-                <optgroup key={k} label={resolveCat(k, customCats).label}>
-                  {items.map((a) => (
-                    <option key={a.id} value={a.id}>{String(a.id).padStart(2, "0")} · {a.text.length > 70 ? a.text.slice(0, 70) + "…" : a.text}</option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
-
-          {t.ts && <p className="cd-hint">Creada el {t.ts}</p>}
-        </div>
-
-        <div className="cd-modal-foot">
-          <button type="button" onClick={onRemove} className="cd-btn-danger"><Trash2 className="w-4 h-4" /> Eliminar</button>
-          <button type="button" onClick={onCancel} className="ml-auto px-3 py-2 text-sm cd-btn-ghost">Cancelar</button>
-          <button type="button" onClick={submit} disabled={!ready} className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed cd-btn-primary">
-            <CheckCircle2 className="w-4 h-4" /> Guardar
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TaskGroup({ icon: Icon, title, subtitle, headCls, children }) {
-  return (
-    <div className="cd-group">
-      <div className={`cd-group-head ${headCls || ""}`}>
-        <Icon className="w-4 h-4 opacity-70" />
-        <h3 className="cd-h3 first-letter:uppercase">{title}</h3>
-        <span className="ml-auto cd-count">{subtitle}</span>
-      </div>
-      <ul>{children}</ul>
-    </div>
-  );
-}
-
-/* Fila de tarea (lista y semana) */
-function TaskRow({ t, tema, customCats, formProps, editing, onEdit, onSaveEdit, onCancelEdit, onEstado, onRemove }) {
-  const S = TASK_STATES[t.estado] || TASK_STATES.todo;
-  return (
-    <li className="cd-row">
-      <div className="flex gap-3">
-        <select
-          value={t.estado}
-          onChange={(e) => onEstado(e.target.value)}
-          className={`shrink-0 self-start cd-pill ${S.cd}`}
-          title="Cambiar estado"
-        >
-          {TASK_ORDER.map((k) => (<option key={k} value={k}>{TASK_STATES[k].label}</option>))}
-        </select>
-        <div className="min-w-0 flex-1">
-          <p className={`cd-text ${t.estado === "hecho" ? "is-done" : ""}`}><RefText text={t.text} /></p>
-          <div className="mt-1.5"><TaskMeta t={t} tema={tema} customCats={customCats} /></div>
-        </div>
-        <div className="flex gap-0.5 self-start shrink-0">
-          <button onClick={onEdit} className={`cd-icon-btn is-accent ${editing ? "is-on" : ""}`} title="Editar tarea"><Pencil className="w-4 h-4" /></button>
-          <button onClick={onRemove} className="cd-icon-btn is-danger" title="Eliminar tarea"><Trash2 className="w-4 h-4" /></button>
-        </div>
-      </div>
-    </li>
-  );
-}
-
-function TaskCard({ t, tema, customCats, formProps, editing, onEdit, onSaveEdit, onCancelEdit, onRemove, dragging, onDragStart, onDragEnd, onMove }) {
-  const i = TASK_ORDER.indexOf(t.estado);
-  const overdue = isOverdue(t);
-  return (
-    <div
-      draggable
-      onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; onDragStart(); }}
-      onDragEnd={onDragEnd}
-      onDoubleClick={onEdit}
-      title="Doble clic para editar"
-      className={`cd-task ${dragging ? "is-dragging" : ""} ${overdue ? "is-overdue" : ""} ${editing ? "is-editing" : ""}`}
-    >
-      <p className={`cd-text ${t.estado === "hecho" ? "is-done" : ""}`}><RefText text={t.text} /></p>
-      <div className="mt-2"><TaskMeta t={t} tema={tema} customCats={customCats} /></div>
-      <div className="cd-task-actions">
-        <button onClick={() => onMove(-1)} disabled={i <= 0} className="cd-icon-btn" title={i > 0 ? `Mover a ${TASK_STATES[TASK_ORDER[i - 1]].label}` : ""}>
-          <ArrowLeft className="w-4 h-4" />
-        </button>
-        <button onClick={() => onMove(1)} disabled={i >= TASK_ORDER.length - 1} className="cd-icon-btn" title={i < TASK_ORDER.length - 1 ? `Mover a ${TASK_STATES[TASK_ORDER[i + 1]].label}` : ""}>
-          <ArrowRight className="w-4 h-4" />
-        </button>
-        {t.estado !== "hecho" && (
-          <button onClick={() => onMove(TASK_ORDER.length - 1 - i)} className="cd-icon-btn is-ok" title="Marcar como hecha">
-            <CheckCircle2 className="w-4 h-4" />
-          </button>
-        )}
-        <button onClick={onEdit} className="ml-auto cd-icon-btn is-accent" title="Editar tarea">
-          <Pencil className="w-4 h-4" />
-        </button>
-        <button onClick={onRemove} className="cd-icon-btn is-danger" title="Eliminar tarea">
-          <Trash2 className="w-4 h-4" />
-        </button>
-      </div>
-    </div>
-  );
 }
 
 /* ---------- AVISO DE CONFIGURACIÓN ---------- */
@@ -1829,28 +926,12 @@ function SetupBanner({ status }) {
 }
 
 /* ---------- ROOT ---------- */
-const sectionFromHash = () => (/^#\/?comite/i.test(window.location.hash) ? "comite" : "planner");
-const goPlanner = () => { window.location.hash = "#/planner"; };
-
 function App() {
   const { data, save, status } = useComiteData();
   const [viewId, setViewId] = useState(null);
   const [tab, setTab] = useState("agenda");
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
-  // Sección según la dirección: #/planner (por defecto) o #/comite
-  const [section, setSection] = useState(sectionFromHash);
-  useEffect(() => {
-    const onHash = () => { setSection(sectionFromHash()); window.scrollTo(0, 0); };
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
-  useEffect(() => {
-    document.title = section === "planner"
-      ? "Planner — Facturación Electrónica FE/RE Sinco"
-      : "Comité Mensual de Facturación Electrónica — FE/RE Sinco";
-  }, [section]);
-
   useEffect(() => {
     if (data && !viewId) {
       setViewId(data.activoId || data.comites[data.comites.length - 1].id);
@@ -1871,9 +952,6 @@ function App() {
   }
 
   const comite = data.comites.find((c) => c.id === viewId) || data.comites[data.comites.length - 1];
-  // Comité actual: a su agenda se ligan las tareas nuevas creadas desde el Planner
-  const activo = data.comites.find((c) => c.id === data.activoId) || data.comites[data.comites.length - 1];
-  const tareas = getTareas(data);
   const customCats = data.categorias || [];
   const doneCount = comite.agenda.filter((a) => a.done).length;
   const huCount = comite.release ? Object.values(comite.release.modulos).reduce((a, m) => a + m.features.length, 0) : 0;
@@ -1891,25 +969,6 @@ function App() {
   const togglePrio = (itemId) => updateComite(comite.id, (c) => ({
     ...c, agenda: c.agenda.map((a) => (a.id === itemId ? { ...a, prio: !a.prio ? "alta" : a.prio === "alta" ? "baja" : undefined } : a)),
   }));
-  // Acciones planner (tareas). Un solo save por acción: si viene un responsable nuevo,
-  // se guarda en data.miembros en la misma escritura para no pisar cambios.
-  // Las tareas se guardan en data.tareas (tablero único), no dentro del comité.
-  const miembros = allMiembros(data, section === "planner" ? activo : comite, tareas);
-  // comiteId: comité a cuya agenda pertenece el tema elegido (el actual desde el Planner,
-  // el que se está viendo desde la Agenda)
-  const addTarea = (comiteId) => ({ newMember, ...t }) => {
-    const tarea = { id: Date.now(), estado: "todo", ...t, comiteId, ts: new Date().toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" }) };
-    const nextMiembros = newMember && !miembros.includes(newMember) ? [...(data.miembros || SEED_MIEMBROS), newMember] : (data.miembros || SEED_MIEMBROS);
-    save({ ...data, miembros: nextMiembros, tareas: [...tareas, tarea] });
-  };
-  const updateTarea = (id, { newMember, ...patch }) => {
-    const nextMiembros = newMember && !miembros.includes(newMember) ? [...(data.miembros || SEED_MIEMBROS), newMember] : (data.miembros || SEED_MIEMBROS);
-    save({ ...data, miembros: nextMiembros, tareas: tareas.map((t) => (t.id === id ? { ...t, ...patch } : t)) });
-  };
-  const removeTarea = (id) => save({ ...data, tareas: tareas.filter((t) => t.id !== id) });
-  const tareasPend = tareas.filter((t) => t.estado !== "hecho").length;
-  const tareasVenc = tareas.filter(isOverdue).length;
-
   // Acciones nuevos
   const addNuevo = (item) => updateComite(comite.id, (c) => ({ ...c, nuevos: [...c.nuevos, item] }));
   const removeNuevo = (id) => updateComite(comite.id, (c) => ({ ...c, nuevos: c.nuevos.filter((n) => n.id !== id) }));
@@ -1926,14 +985,8 @@ function App() {
     const nombre = newName.trim();
     if (!nombre) return;
     const last = data.comites[data.comites.length - 1];
-    const idMap = {};
-    const nuevo = carryOver(last, nombre, idMap);
-    // Las tareas siguen en el tablero; las pendientes ligadas a un tema del comité que se
-    // cierra pasan al mismo tema en el nuevo (o quedan sueltas si ese tema se completó)
-    const nextTareas = tareas.map((t) => (t.comiteId === last.id && t.estado !== "hecho"
-      ? { ...t, comiteId: nuevo.id, temaId: t.temaId != null && idMap[t.temaId] ? idMap[t.temaId] : null }
-      : t));
-    const next = { ...data, comites: [...data.comites, nuevo], activoId: nuevo.id, tareas: nextTareas };
+    const nuevo = carryOver(last, nombre);
+    const next = { ...data, comites: [...data.comites, nuevo], activoId: nuevo.id };
     save(next);
     setViewId(nuevo.id);
     setCreating(false);
@@ -1941,40 +994,8 @@ function App() {
     setTab("agenda");
   };
 
-  const nav = (
-    <nav className="app-nav">
-      <div className="app-nav-inner">
-        <div className="app-nav-brand">
-          <img src="assets/facturacion-electronica.svg" alt="" />
-          <img src="assets/recepcion-electronica.svg" alt="" />
-          <span>Facturación Electrónica · FE/RE Sinco</span>
-        </div>
-        <div className="app-nav-links">
-          <a href="#/planner" className={`app-nav-link ${section === "planner" ? "is-on" : ""}`} aria-current={section === "planner" ? "page" : undefined}>
-            <Kanban className="w-4 h-4" /> Planner{tareasPend ? <span className="app-nav-badge" title={`${tareasPend} tarea(s) pendiente(s)`}>{tareasPend}</span> : null}
-          </a>
-          <a href="#/comite" className={`app-nav-link ${section === "comite" ? "is-on" : ""}`} aria-current={section === "comite" ? "page" : undefined}>
-            <ListChecks className="w-4 h-4" /> Comité
-          </a>
-        </div>
-      </div>
-    </nav>
-  );
-
-  // Planner: funcionalidad principal, ocupa toda la página
-  if (section === "planner") {
-    return (
-      <div className="min-h-screen font-sans" style={{ background: "#FAF9F5" }}>
-        {nav}
-        <SetupBanner status={status} />
-        <PlannerView tareas={tareas} comite={activo} comites={data.comites} customCats={customCats} miembros={miembros} onAdd={addTarea(activo.id)} onUpdate={updateTarea} onRemove={removeTarea} />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-slate-100 font-sans">
-      {nav}
       <header className="bg-gradient-to-r from-slate-900 to-blue-900 text-white">
         <div className="max-w-4xl mx-auto px-5 py-6">
           <div className="flex items-center gap-3">
@@ -2045,7 +1066,7 @@ function App() {
 
       <SetupBanner status={status} />
 
-      <div className="max-w-4xl mx-auto px-5 sticky top-[53px] z-10 mt-0">
+      <div className="max-w-4xl mx-auto px-5 sticky top-0 z-10 mt-0">
         <div className="flex gap-1 -mt-3 bg-white rounded-xl shadow-sm border border-slate-200 p-1">
           <TabBtn active={tab === "agenda"} onClick={() => setTab("agenda")} icon={ListChecks}>Agenda</TabBtn>
           <TabBtn active={tab === "nuevos"} onClick={() => setTab("nuevos")} icon={PlusCircle}>Nuevos temas</TabBtn>
