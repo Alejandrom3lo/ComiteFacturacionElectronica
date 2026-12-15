@@ -35,35 +35,15 @@ service cloud.firestore {
 
 La pestaña **Resumen** de la sección Comité muestra lo relevante del comité que se está viendo: cifras, temas completados, temas abiertos de prioridad alta, temas que esperan cotización, reunión o respuesta, avance por área, temas nuevos propuestos y el release. Se calcula de los datos del comité y no guarda nada.
 
-## Planner de tareas
+## Referencias a Azure DevOps
 
-La app tiene dos secciones, que se cambian desde la barra superior:
+Si el texto de un tema contiene `HU 12345`, se enlaza al work item en `dev.azure.com/sincosoftsas/FE`. Las referencias `HD` se resaltan sin enlace.
 
-- **Planner** (`#/planner`, la que abre por defecto): tablero único y continuo de tareas del equipo, a página completa. No depende del mes.
-- **Comité** (`#/comite`): el comité mensual, con Agenda, Nuevos temas, Release y Resumen. No muestra tareas del Planner.
+## Datos que la app ya no usa
 
-- **Tareas**: texto, responsable, fecha límite y tema de la agenda asociado (opcional). Estados: Por hacer, En proceso, Bloqueado y Hecho.
-- **Vistas**: Tablero (Kanban con arrastrar y soltar), Por responsable y Esta semana (vencidas, hoy y próximos 7 días).
-- **Cierre de mes**: las tareas se quedan en el tablero. Las pendientes ligadas a un tema que pasa al comité siguiente siguen ligadas a ese tema; si el tema se completó, quedan sin tema.
-- **Azure DevOps**: si el texto de una tarea o de un tema contiene `HU 12345`, se enlaza al work item en `dev.azure.com/sincosoftsas/FE`. Las referencias `HD` se resaltan sin enlace.
-- **Mis tareas**: el selector "Yo soy" guarda tu nombre solo en el navegador (localStorage) y activa el filtro de tus tareas al abrir el Planner.
+El documento `comitesFE/main` puede tener las listas `tareas` y `miembros` (y `tareas` dentro de comités antiguos). La app ya no las muestra ni las modifica, pero las conserva tal cual en cada guardado.
 
-### Modelo de datos (dentro del documento `comitesFE/main`)
-
-```
-data.miembros        : ["Ximena", "Fabián Núñez", ...]   // responsables disponibles
-data.tareas[]        : { id, text, resp, due: "AAAA-MM-DD" | null,
-                         hora: "HH:MM" | null,   // obligatoria si hay fecha límite
-                         estado: "todo" | "proceso" | "bloqueado" | "hecho",
-                         comiteId: <id del comité del tema>,
-                         temaId: <id del tema en la agenda de ese comité> | null, ts }
-```
-
-Los documentos creados antes del Planner no tienen estas listas; la app las trata como vacías y usa los nombres ya presentes en la agenda como miembros iniciales.
-
-**Migración desde `comite.tareas`**: antes las tareas se guardaban dentro de cada comité. Mientras el documento no tenga `data.tareas`, la app une las de todos los comités (si una tarea se arrastró entre meses, gana la copia del comité más reciente). La primera vez que alguien crea, edita o mueve una tarea se guarda `data.tareas` y desde ahí es la única fuente; las listas `comite.tareas` antiguas quedan en el documento sin usarse.
-
-### Restringir el acceso (pendiente, requiere la consola de Firebase)
+## Restringir el acceso (pendiente, requiere la consola de Firebase)
 
 Hoy cualquiera con el enlace puede leer y escribir. Para limitarlo al equipo:
 
