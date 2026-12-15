@@ -35,6 +35,10 @@ service cloud.firestore {
 
 La pestaña **Resumen** de la sección Comité muestra lo relevante del comité que se está viendo: cifras, temas completados, temas abiertos de prioridad alta, temas que esperan cotización, reunión o respuesta, avance por área, temas nuevos propuestos y el release. Se calcula de los datos del comité y no guarda nada.
 
+## Presentación del comité
+
+La barra superior tiene dos secciones: **Comité** (`#/comite`, la de siempre) y **Presentación** (`#/presentacion`). Presentación resume la presentación del Comité ABR. Las cifras, la agenda por área y los temas de prioridad alta se calculan del comité actual; historias de usuario liberadas, issues resueltos y versión del mes salen como *Pendiente* hasta que el comité tenga release. Logros, lo que sigue en curso, los pendientes con otras áreas y los próximos pasos son notas fijas en la constante `PRESENTACION` de `index.html`: actualízala cada mes. La sección no guarda nada en Firestore.
+
 ## Referencias a Azure DevOps
 
 Si el texto de un tema contiene `HU 12345`, se enlaza al work item en `dev.azure.com/sincosoftsas/FE`. Las referencias `HD` se resaltan sin enlace.
