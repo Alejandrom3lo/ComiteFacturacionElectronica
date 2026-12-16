@@ -822,22 +822,13 @@ function ResumenView({ comite, customCats, huCount, issueCount }) {
 
 /* Sección Presentación del Comité ABR: un tablero con "El mes en cifras" y "Logros".
    Lo demás se presenta con la vista Comité. Las cifras de agenda se calculan del comité
-   actual; HU, issues, .NET 10 y logros son notas escritas a mano en PRESENTACION (no se
+   actual; .NET 10 y logros son notas escritas a mano en PRESENTACION (no se
    guardan en Firestore). En el sitio público no van nombres de clientes ni servidores.
    Para un mes nuevo, actualiza PRESENTACION. */
 const PRESENTACION = {
   titulo: "Comité ABR diciembre 2026",
   fecha: "Jueves 17 de diciembre · SincoLab",
   notasDel: "16 de diciembre de 2026",
-  /* HU e issues cerrados en Azure DevOps (proyecto FE) desde el comité anterior.
-     Se usan cuando el comité actual no tiene release cargado. */
-  cifras: {
-    rango: "del 19 nov al 16 dic",
-    porModulo: [
-      { modulo: "Emisión", hu: 3, issues: 0 },
-      { modulo: "Recepción", hu: 0, issues: 1 },
-    ],
-  },
   /* Migración a .NET 10. Externos: servidores de clientes listos sobre el total. */
   net10: { internosListos: 12, internosTotal: 12, internosFin: "1 dic", externosListos: 6, externosTotal: 12 },
   logros: [
@@ -897,15 +888,8 @@ function PresentacionView({ comites, activoId, customCats }) {
   const altas = abiertos.filter((a) => a.prio === "alta");
   const cerradosPrev = prev ? prev.agenda.filter((a) => a.done).length : null;
 
-  /* HU e issues: del release del comité si existe; si no, de PRESENTACION.cifras. */
+  /* Versión del mes: del release del comité si existe. */
   const release = comite.release;
-  const porModulo = release
-    ? Object.entries(release.modulos).map(([modulo, m]) => ({ modulo, hu: m.features.length, issues: m.fixes.length }))
-    : PRESENTACION.cifras ? PRESENTACION.cifras.porModulo : [];
-  const huCount = porModulo.length ? porModulo.reduce((n, m) => n + m.hu, 0) : null;
-  const issueCount = porModulo.length ? porModulo.reduce((n, m) => n + m.issues, 0) : null;
-  const rango = release ? `Release ${release.version}` : PRESENTACION.cifras ? PRESENTACION.cifras.rango : "";
-  const maxMod = Math.max(1, ...porModulo.map((m) => Math.max(m.hu, m.issues)));
 
   /* Temas por estado. */
   const estados = [
@@ -960,15 +944,15 @@ function PresentacionView({ comites, activoId, customCats }) {
       <Bloque title="El mes en cifras" icon={ListChecks} nota={`Datos de ${comite.nombre}`}>
         <div className="p-4 space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Kpi value={huCount} label="Historias de usuario liberadas" sub={rango} accent="border-t-blue-500" />
-            <Kpi value={issueCount} label="Issues resueltos" sub={rango} accent="border-t-violet-500" />
             <Kpi value={n10 ? `${n10.internosListos + n10.externosListos} de ${n10.internosTotal + n10.externosTotal}` : null} label="Servidores migrados a .NET 10" sub="Internos y de clientes" accent="border-t-emerald-500" />
+            <Kpi value={agenda.length} label="Temas en la agenda" sub={`${abiertos.filter((a) => a.status === "proceso").length} en proceso`} accent="border-t-sky-500" />
+            <Kpi value={nuevos.length} label="Temas nuevos este mes" sub={`${altas.length} abiertos con prioridad alta`} accent="border-t-violet-500" />
             <Kpi value={release ? release.version : null} label="Versión del mes" accent="border-t-amber-500" />
           </div>
 
           <div className="grid gap-3 lg:grid-cols-2">
             {n10 && (
-              <Panel title="Migración a .NET 10" nota={`${n10.internosListos + n10.externosListos} de ${n10.internosTotal + n10.externosTotal} servidores`}>
+              <Panel className="lg:col-span-2" title="Migración a .NET 10" nota={`${n10.internosListos + n10.externosListos} de ${n10.internosTotal + n10.externosTotal} servidores`}>
                 <div className="space-y-4">
                   <BarraAvance label="Servidores internos" value={n10.internosListos} max={n10.internosTotal} detalle={`${n10.internosListos} de ${n10.internosTotal} · terminados el ${n10.internosFin}`} />
                   <BarraAvance label="Servidores externos de clientes" value={n10.externosListos} max={n10.externosTotal}
@@ -977,26 +961,6 @@ function PresentacionView({ comites, activoId, customCats }) {
               </Panel>
             )}
 
-            <Panel title="HU e issues por módulo" nota={rango}>
-              {porModulo.length === 0
-                ? <p className="text-sm text-slate-400">Sin datos.</p>
-                : <div className="space-y-3">
-                    {porModulo.map((m) => (
-                      <div key={m.modulo}>
-                        <p className="text-sm text-slate-700 mb-1">{m.modulo}</p>
-                        {[["HU", m.hu, "bg-blue-500"], ["Issues", m.issues, "bg-violet-500"]].map(([k, v, col]) => (
-                          <div key={k} className="flex items-center gap-2 text-xs">
-                            <span className="w-11 text-slate-500">{k}</span>
-                            <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                              <div className={`h-full rounded-full ${col}`} style={{ width: `${(v / maxMod) * 100}%` }} />
-                            </div>
-                            <span className="w-6 text-right font-semibold text-slate-700 tabular-nums">{v}</span>
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>}
-            </Panel>
 
             <Panel title="Temas de la agenda por estado" nota={`${agenda.length} temas`}>
               <div className="flex flex-col sm:flex-row items-center gap-4">
