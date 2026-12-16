@@ -829,6 +829,9 @@ const PRESENTACION = {
   titulo: "Comité ABR diciembre 2026",
   fecha: "Jueves 17 de diciembre · SincoLab",
   notasDel: "16 de diciembre de 2026",
+  /* HU e issues cerrados en Azure DevOps (proyecto FE) desde el comité anterior.
+     Se usan cuando el comité actual no tiene release cargado. */
+  cifras: { hu: 3, issues: 1, rango: "del 19 nov al 16 dic" },
   logros: [
     ["Migración a .NET 10", "La migración en servidores internos quedó finalizada; el último servidor se migró el 1 dic. En externos van seis clientes migrados con sus servicios activos (10 al 15 dic) y faltan seis."],
     ["ConectorDIAN en v4", "Quedó montado como microservicio en Docker sobre el marco v4 (24 nov)."],
@@ -908,8 +911,8 @@ function PresentacionView({ comites, activoId, customCats }) {
           <Cifra value={nuevos.length} label="Temas nuevos este mes" />
           <Cifra value={enProceso.length} label="Temas en proceso" />
           <Cifra value={cerradosPrev} label={prev ? `Temas cerrados en ${prev.nombre}` : "Temas cerrados el mes anterior"} />
-          <Cifra value={huCount} label="Historias de usuario liberadas" />
-          <Cifra value={release ? issueCount : null} label="Issues resueltos" />
+          <Cifra value={release ? huCount : PRESENTACION.cifras ? PRESENTACION.cifras.hu : null} label={release || !PRESENTACION.cifras ? "Historias de usuario liberadas" : `Historias de usuario liberadas ${PRESENTACION.cifras.rango}`} />
+          <Cifra value={release ? issueCount : PRESENTACION.cifras ? PRESENTACION.cifras.issues : null} label={release || !PRESENTACION.cifras ? "Issues resueltos" : `Issues resueltos ${PRESENTACION.cifras.rango}`} />
           <Cifra value={release ? release.version : null} label="Versión del mes" />
           <Cifra value={altas.length} label="Prioridad alta abiertos" />
         </div>
