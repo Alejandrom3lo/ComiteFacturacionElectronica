@@ -832,6 +832,8 @@ const PRESENTACION = {
   /* HU e issues cerrados en Azure DevOps (proyecto FE) desde el comité anterior.
      Se usan cuando el comité actual no tiene release cargado. */
   cifras: { hu: 3, issues: 1, rango: "del 19 nov al 16 dic" },
+  /* Migración a .NET 10: servidores externos de clientes listos sobre el total, y estado de los internos. */
+  net10: { externos: "6 de 12", internos: "Todos" },
   logros: [
     ["Migración a .NET 10", "La migración en servidores internos quedó finalizada; el último servidor se migró el 1 dic. En externos van seis clientes migrados con sus servicios activos (10 al 15 dic) y faltan seis."],
     ["ConectorDIAN en v4", "Quedó montado como microservicio en Docker sobre el marco v4 (24 nov)."],
@@ -914,6 +916,8 @@ function PresentacionView({ comites, activoId, customCats }) {
           <Cifra value={release ? huCount : PRESENTACION.cifras ? PRESENTACION.cifras.hu : null} label={release || !PRESENTACION.cifras ? "Historias de usuario liberadas" : `Historias de usuario liberadas ${PRESENTACION.cifras.rango}`} />
           <Cifra value={release ? issueCount : PRESENTACION.cifras ? PRESENTACION.cifras.issues : null} label={release || !PRESENTACION.cifras ? "Issues resueltos" : `Issues resueltos ${PRESENTACION.cifras.rango}`} />
           <Cifra value={release ? release.version : null} label="Versión del mes" />
+          {PRESENTACION.net10 && <Cifra value={PRESENTACION.net10.externos} label="Servidores externos de clientes migrados a .NET 10" />}
+          {PRESENTACION.net10 && <Cifra value={PRESENTACION.net10.internos} label="Servidores internos migrados a .NET 10 (al 1 dic)" />}
           <Cifra value={altas.length} label="Prioridad alta abiertos" />
         </div>
       </Bloque>
