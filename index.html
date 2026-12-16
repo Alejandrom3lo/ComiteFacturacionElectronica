@@ -699,7 +699,7 @@ function NuevosView({ comite, customCats, onAdd, onRemove, onToggle, onCreateCat
 /* Sección Presentación del Comité ABR: un tablero con "El mes en cifras" y "Logros".
    Lo demás se presenta con la vista Comité. Las cifras de agenda se calculan del comité
    actual; .NET 10 y logros son notas escritas a mano en PRESENTACION (no se
-   guardan en Firestore). En el sitio público no van nombres de clientes ni servidores, salvo Grupo AR en el logro de adjuntos, a pedido.
+   guardan en Firestore). En el sitio público no van nombres de clientes ni servidores, salvo Grupo AR en el logro de adjuntos y los clientes que faltan por migrar a .NET 10, a pedido.
    Para un mes nuevo, actualiza PRESENTACION. */
 const PRESENTACION = {
   titulo: "Comité ABR diciembre 2026",
@@ -714,7 +714,11 @@ const PRESENTACION = {
     { nombre: ".NET Framework", version: "9.16.3.0" },
     { nombre: ".NET 10", version: "10.0.7.0" },
   ],
-  net10: { internosListos: 12, internosTotal: 12, internosFin: "1 dic", externosListos: 6, externosTotal: 12 },
+  net10: {
+    internosListos: 12, internosTotal: 12, internosFin: "1 dic", externosListos: 6, externosTotal: 12,
+    /* Clientes externos que faltan por migrar, según la lista del 14 dic. */
+    externosFaltan: ["Ospinas y Cía", "Ingeurbe", "Mario Alberto Huertas Cotes", "AGM Desarrollos", "CFC & A Ingeniería y Arquitectura", "Concreto"],
+  },
   logros: [
     ["Migración a .NET 10", "1 dic · 15 dic", "La migración en servidores internos quedó finalizada; el último servidor se migró el 1 dic. En externos van seis clientes migrados con sus servicios activos y faltan seis."],
     ["ConectorDIAN en v4", "24 nov", "Quedó montado como microservicio en Docker sobre el marco v4."],
@@ -851,7 +855,7 @@ function PresentacionView({ comites, activoId, customCats }) {
 
           <div className="grid gap-3 lg:grid-cols-2">
             {n10 && (
-              <Panel className="lg:col-span-2" title="Migración a .NET 10" nota={`${n10.internosListos + n10.externosListos} de ${n10.internosTotal + n10.externosTotal} servidores`}>
+              <Panel className={n10.externosFaltan && n10.externosFaltan.length ? "" : "lg:col-span-2"} title="Migración a .NET 10" nota={`${n10.internosListos + n10.externosListos} de ${n10.internosTotal + n10.externosTotal} servidores`}>
                 <div className="space-y-4">
                   <BarraAvance label="Servidores internos" value={n10.internosListos} max={n10.internosTotal} detalle={`${n10.internosListos} de ${n10.internosTotal} · terminados el ${n10.internosFin}`} />
                   <BarraAvance label="Servidores externos de clientes" value={n10.externosListos} max={n10.externosTotal}
@@ -860,6 +864,18 @@ function PresentacionView({ comites, activoId, customCats }) {
               </Panel>
             )}
 
+            {n10 && n10.externosFaltan && n10.externosFaltan.length > 0 && (
+              <Panel title="Servidores externos por migrar" nota={`Faltan ${n10.externosFaltan.length} de ${n10.externosTotal}`}>
+                <ul className="grid gap-1.5 sm:grid-cols-2">
+                  {n10.externosFaltan.map((c) => (
+                    <li key={c} className="flex items-center gap-2 text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                      <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                      <span className="leading-tight">{c}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            )}
 
             {PRESENTACION.mostrar.temasPorEstado && (
             <Panel title="Temas de la agenda por estado" nota={`${agenda.length} temas`}>
