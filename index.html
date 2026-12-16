@@ -820,44 +820,72 @@ function ResumenView({ comite, customCats, huCount, issueCount }) {
   );
 }
 
-/* ---------- PRESENTACIÓN DEL COMITÉ ABR ----------
-   Resumen de la presentación del Comité ABR. Las cifras y la agenda se calculan del
-   comité actual; los logros, lo que sigue en curso, los pendientes y los próximos pasos
-   son notas escritas a mano en PRESENTACION (no se guardan en Firestore). Para un mes
-   nuevo, actualiza PRESENTACION. */
+/* Sección Presentación del Comité ABR: un tablero con "El mes en cifras" y "Logros".
+   Lo demás se presenta con la vista Comité. Las cifras de agenda se calculan del comité
+   actual; HU, issues, .NET 10 y logros son notas escritas a mano en PRESENTACION (no se
+   guardan en Firestore). En el sitio público no van nombres de clientes ni servidores.
+   Para un mes nuevo, actualiza PRESENTACION. */
 const PRESENTACION = {
   titulo: "Comité ABR diciembre 2026",
   fecha: "Jueves 17 de diciembre · SincoLab",
-  notasDel: "15 de diciembre de 2026",
+  notasDel: "16 de diciembre de 2026",
+  /* HU e issues cerrados en Azure DevOps (proyecto FE) desde el comité anterior.
+     Se usan cuando el comité actual no tiene release cargado. */
+  cifras: {
+    rango: "del 19 nov al 16 dic",
+    porModulo: [
+      { modulo: "Emisión", hu: 3, issues: 0 },
+      { modulo: "Recepción", hu: 0, issues: 1 },
+    ],
+  },
+  /* Migración a .NET 10. Externos: servidores de clientes listos sobre el total. */
+  net10: { externosListos: 6, externosTotal: 12, internosFin: "1 dic" },
   logros: [
-    ["Migración a .NET 10", "LoginApp, el microservicio de recepción DGII y el administrador de SendGrid quedaron migrados en noviembre. Cinco clientes se migraron entre el 10 y el 14 de diciembre y un sexto quedó migrado con servicios por activar."],
-    ["ConectorDIAN en v4", "Quedó montado como microservicio en Docker sobre el marco v4 (24 nov)."],
-    ["Datamart FAE", "La corrección del datamart quedó aprobada (4 dic)."],
-    ["Conceptos de factura SPA", "Se validaron el 11 dic y la versión quedó programada para el 14 dic."],
-    ["Adjuntos", "El cambio de ruta de los adjuntos de un cliente funcionó (23 nov)."],
-    ["Documentación de recepción", "Quedó actualizada (25 nov)."],
-  ],
-  enCurso: [
-    ["80 a 90 %", "Rediseño de Emisión", "El diseño de Documentos emitidos se revisó el 10 dic. Falta el diseño de remisiones."],
-    ["Hasta el 1 feb 2027", "Integraciones a ServiciosModulosERP", "Los nuevos endpoints ya están en todos los entornos. Los servicios antiguos funcionan hasta el 1 de febrero."],
-    ["Sin fecha", "Servidores fase 1 para .NET 10", "La solicitud se envió al área de base de datos el 28 oct."],
-    ["Desde el 14 dic", "Últimos clientes externos a .NET 10", "Seis clientes en migración."],
-  ],
-  dependen: [
-    "Fecha de los servidores fase 1 con base de datos",
-    "Merge de ConectorDIAN a main",
-    "Respuesta a la cotización 709276",
-    "Diseño de remisiones",
-  ],
-  proximos: [
-    "Terminar la migración a .NET 10 de los clientes que faltan y activar los servicios del que quedó pendiente.",
-    "Confirmar con base de datos la fecha de los servidores de la fase 1.",
-    "Hacer el merge de ConectorDIAN a main.",
-    "Cerrar el diseño de Documentos emitidos y recibir el de remisiones.",
-    "Montar el monitoreo de servicios Windows.",
-    "Acompañar el paso a los nuevos endpoints antes del 1 de febrero.",
+    ["Migración a .NET 10", "1 dic · 15 dic", "La migración en servidores internos quedó finalizada; el último servidor se migró el 1 dic. En externos van seis clientes migrados con sus servicios activos y faltan seis."],
+    ["ConectorDIAN en v4", "24 nov", "Quedó montado como microservicio en Docker sobre el marco v4."],
+    ["Datamart FAE", "30 nov", "Quedó publicado en DataMart Central para todos los clientes y el job anterior del datamart se inhabilitó."],
+    ["Conceptos de factura SPA", "11 dic", "Se validaron, incluidas las facturas que la aseguradora emite al arrendatario y al propietario, con sus notas crédito. La versión quedó programada para el 14 dic."],
+    ["Adjuntos", "23 nov", "La conexión de los adjuntos de un cliente a su servidor externo funcionó."],
   ],
 };
+
+/* Barra de progreso horizontal con etiqueta y valor. */
+function BarraAvance({ label, value, max, detalle, color = "bg-emerald-500" }) {
+  const pct = max ? Math.round((value / max) * 100) : 0;
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-2 text-sm">
+        <span className="text-slate-700">{label}</span>
+        <span className="font-semibold text-slate-800 tabular-nums">{detalle}</span>
+      </div>
+      <div className="mt-1.5 h-3 rounded-full bg-slate-100 overflow-hidden" role="img" aria-label={`${label}: ${detalle}`}>
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/* Dona SVG para una distribución por estado. */
+function Dona({ partes, total, centro, sub }) {
+  const r = 42, c = 2 * Math.PI * r;
+  let acc = 0;
+  return (
+    <svg viewBox="0 0 120 120" className="w-36 h-36 shrink-0" role="img" aria-label={partes.map((p) => `${p.label}: ${p.n}`).join(", ")}>
+      <circle cx="60" cy="60" r={r} fill="none" stroke="#f1f5f9" strokeWidth="16" />
+      {partes.filter((p) => p.n > 0).map((p) => {
+        const len = (p.n / total) * c;
+        const el = (
+          <circle key={p.label} cx="60" cy="60" r={r} fill="none" stroke={p.hex} strokeWidth="16"
+            strokeDasharray={`${Math.max(len - 1.5, 0)} ${c}`} strokeDashoffset={-acc} transform="rotate(-90 60 60)" />
+        );
+        acc += len;
+        return el;
+      })}
+      <text x="60" y="58" textAnchor="middle" className="fill-slate-800" style={{ fontSize: 24, fontWeight: 700 }}>{centro}</text>
+      <text x="60" y="76" textAnchor="middle" className="fill-slate-500" style={{ fontSize: 10 }}>{sub}</text>
+    </svg>
+  );
+}
 
 function PresentacionView({ comites, activoId, customCats }) {
   const idx = Math.max(0, comites.findIndex((c) => c.id === activoId));
@@ -865,34 +893,60 @@ function PresentacionView({ comites, activoId, customCats }) {
   const prev = idx > 0 ? comites[idx - 1] : null;
   const agenda = comite.agenda;
   const abiertos = agenda.filter((a) => !a.done);
-  const enProceso = abiertos.filter((a) => a.status === "proceso");
   const nuevos = agenda.filter((a) => a.nuevo);
   const altas = abiertos.filter((a) => a.prio === "alta");
   const cerradosPrev = prev ? prev.agenda.filter((a) => a.done).length : null;
-  const release = comite.release;
-  const huCount = release ? Object.values(release.modulos).reduce((n, m) => n + m.features.length, 0) : null;
-  const issueCount = agenda.filter((a) => typeof a.done === "string" && /issue/i.test(a.done)).length;
 
+  /* HU e issues: del release del comité si existe; si no, de PRESENTACION.cifras. */
+  const release = comite.release;
+  const porModulo = release
+    ? Object.entries(release.modulos).map(([modulo, m]) => ({ modulo, hu: m.features.length, issues: m.fixes.length }))
+    : PRESENTACION.cifras ? PRESENTACION.cifras.porModulo : [];
+  const huCount = porModulo.length ? porModulo.reduce((n, m) => n + m.hu, 0) : null;
+  const issueCount = porModulo.length ? porModulo.reduce((n, m) => n + m.issues, 0) : null;
+  const rango = release ? `Release ${release.version}` : PRESENTACION.cifras ? PRESENTACION.cifras.rango : "";
+  const maxMod = Math.max(1, ...porModulo.map((m) => Math.max(m.hu, m.issues)));
+
+  /* Temas por estado. */
+  const estados = [
+    { label: "Completados", hex: "#059669", dot: "bg-emerald-600", n: agenda.filter((a) => a.done).length },
+    { label: "En proceso", hex: "#0284c7", dot: "bg-sky-600", n: abiertos.filter((a) => a.status === "proceso").length },
+    { label: "Esperando cotización o reunión", hex: "#f59e0b", dot: "bg-amber-500", n: abiertos.filter((a) => a.status === "cotizacion" || a.status === "reunion").length },
+  ];
+  estados.push({ label: "Sin iniciar", hex: "#cbd5e1", dot: "bg-slate-300", n: agenda.length - estados.reduce((n, e) => n + e.n, 0) });
+
+  /* Temas por área: total y en proceso. */
   const porArea = {};
   agenda.forEach((a) => {
-    const r = (porArea[a.cat] = porArea[a.cat] || { total: 0, proceso: 0, nuevos: 0, altas: 0 });
+    const r = (porArea[a.cat] = porArea[a.cat] || { total: 0, proceso: 0 });
     r.total += 1;
     if (!a.done && a.status === "proceso") r.proceso += 1;
-    if (a.nuevo) r.nuevos += 1;
-    if (!a.done && a.prio === "alta") r.altas += 1;
   });
   const areas = Object.keys(porArea).sort((x, y) => porArea[y].total - porArea[x].total);
+  const maxArea = Math.max(1, ...areas.map((k) => porArea[k].total));
+
+  const n10 = PRESENTACION.net10;
 
   const Pendiente = () => <span className="text-sm font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-0.5">Pendiente</span>;
-  const Cifra = ({ value, label }) => (
-    <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
-      <div className="text-2xl font-bold text-slate-800 min-h-[2rem] flex items-center">{value == null ? <Pendiente /> : value}</div>
-      <p className="text-xs text-slate-500 mt-0.5">{label}</p>
+  const Kpi = ({ value, label, sub, accent = "border-t-slate-300" }) => (
+    <div className={`bg-white border border-slate-200 border-t-4 ${accent} rounded-xl px-4 py-3`}>
+      <div className="text-3xl font-bold text-slate-800 min-h-[2.25rem] flex items-center tabular-nums">{value == null ? <Pendiente /> : value}</div>
+      <p className="text-xs font-medium text-slate-600 mt-1">{label}</p>
+      {sub && <p className="text-[11px] text-slate-400">{sub}</p>}
+    </div>
+  );
+  const Panel = ({ title, nota, children, className = "" }) => (
+    <div className={`bg-white border border-slate-200 rounded-xl p-4 ${className}`}>
+      <div className="flex items-baseline justify-between gap-2 mb-3">
+        <h4 className="text-sm font-semibold text-slate-800">{title}</h4>
+        {nota && <span className="text-[11px] text-slate-400">{nota}</span>}
+      </div>
+      {children}
     </div>
   );
   const Bloque = ({ title, icon: Icon, children, nota }) => (
-    <section className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200 bg-slate-50">
+    <section className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200 bg-white">
         <Icon className="w-4 h-4 text-slate-600" />
         <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
         {nota && <span className="ml-auto text-[11px] text-slate-400">{nota}</span>}
@@ -900,105 +954,116 @@ function PresentacionView({ comites, activoId, customCats }) {
       {children}
     </section>
   );
-  const notas = `Notas del ${PRESENTACION.notasDel}`;
 
   return (
     <div className="space-y-5">
       <Bloque title="El mes en cifras" icon={ListChecks} nota={`Datos de ${comite.nombre}`}>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 p-4">
-          <Cifra value={agenda.length} label="Temas en la agenda" />
-          <Cifra value={nuevos.length} label="Temas nuevos este mes" />
-          <Cifra value={enProceso.length} label="Temas en proceso" />
-          <Cifra value={cerradosPrev} label={prev ? `Temas cerrados en ${prev.nombre}` : "Temas cerrados el mes anterior"} />
-          <Cifra value={huCount} label="Historias de usuario liberadas" />
-          <Cifra value={release ? issueCount : null} label="Issues resueltos" />
-          <Cifra value={release ? release.version : null} label="Versión del mes" />
-          <Cifra value={altas.length} label="Prioridad alta abiertos" />
-        </div>
-      </Bloque>
+        <div className="p-4 space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Kpi value={huCount} label="Historias de usuario liberadas" sub={rango} accent="border-t-blue-500" />
+            <Kpi value={issueCount} label="Issues resueltos" sub={rango} accent="border-t-violet-500" />
+            <Kpi value={n10 ? `${n10.externosListos} de ${n10.externosTotal}` : null} label="Servidores externos en .NET 10" sub="De clientes" accent="border-t-emerald-500" />
+            <Kpi value={release ? release.version : null} label="Versión del mes" accent="border-t-amber-500" />
+          </div>
 
-      <Bloque title="Logros" icon={Award} nota={notas}>
-        <ul className="divide-y divide-slate-100">
-          {PRESENTACION.logros.map(([t, d]) => (
-            <li key={t} className="px-4 py-2.5 text-sm">
-              <p className="font-medium text-slate-800">{t}</p>
-              <p className="text-slate-600 leading-snug">{d}</p>
-            </li>
-          ))}
-        </ul>
-      </Bloque>
+          <div className="grid gap-3 lg:grid-cols-2">
+            {n10 && (
+              <Panel title="Migración a .NET 10" nota="Servidores">
+                <div className="space-y-4">
+                  <BarraAvance label="Servidores internos" value={1} max={1} detalle={`Terminados el ${n10.internosFin}`} />
+                  <BarraAvance label="Servidores externos de clientes" value={n10.externosListos} max={n10.externosTotal}
+                    detalle={`${n10.externosListos} de ${n10.externosTotal} · ${Math.round((n10.externosListos / n10.externosTotal) * 100)} %`} />
+                </div>
+              </Panel>
+            )}
 
-      <Bloque title="En curso" icon={RefreshCw} nota={notas}>
-        <ul className="divide-y divide-slate-100">
-          {PRESENTACION.enCurso.map(([estado, t, d]) => (
-            <li key={t} className="px-4 py-2.5 text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-medium text-slate-800">{t}</p>
-                <Badge className="bg-sky-100 text-sky-700 border-sky-200">{estado}</Badge>
+            <Panel title="HU e issues por módulo" nota={rango}>
+              {porModulo.length === 0
+                ? <p className="text-sm text-slate-400">Sin datos.</p>
+                : <div className="space-y-3">
+                    {porModulo.map((m) => (
+                      <div key={m.modulo}>
+                        <p className="text-sm text-slate-700 mb-1">{m.modulo}</p>
+                        {[["HU", m.hu, "bg-blue-500"], ["Issues", m.issues, "bg-violet-500"]].map(([k, v, col]) => (
+                          <div key={k} className="flex items-center gap-2 text-xs">
+                            <span className="w-11 text-slate-500">{k}</span>
+                            <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                              <div className={`h-full rounded-full ${col}`} style={{ width: `${(v / maxMod) * 100}%` }} />
+                            </div>
+                            <span className="w-6 text-right font-semibold text-slate-700 tabular-nums">{v}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>}
+            </Panel>
+
+            <Panel title="Temas de la agenda por estado" nota={`${agenda.length} temas`}>
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                <Dona partes={estados} total={agenda.length || 1} centro={agenda.length} sub="temas" />
+                <ul className="space-y-1.5 text-sm w-full">
+                  {estados.map((e) => (
+                    <li key={e.label} className="flex items-center gap-2">
+                      <span className={`w-2.5 h-2.5 rounded-full ${e.dot}`} />
+                      <span className="text-slate-600 flex-1">{e.label}</span>
+                      <span className="font-semibold text-slate-800 tabular-nums">{e.n}</span>
+                    </li>
+                  ))}
+                  <li className="flex items-center gap-2 pt-1.5 mt-1.5 border-t border-slate-100">
+                    <span className="text-slate-600 flex-1">Nuevos este mes · prioridad alta abiertos</span>
+                    <span className="font-semibold text-slate-800 tabular-nums">{nuevos.length} · {altas.length}</span>
+                  </li>
+                  {prev && (
+                    <li className="flex items-center gap-2">
+                      <span className="text-slate-600 flex-1">Cerrados en {prev.nombre}</span>
+                      <span className="font-semibold text-slate-800 tabular-nums">{cerradosPrev}</span>
+                    </li>
+                  )}
+                </ul>
               </div>
-              <p className="text-slate-600 leading-snug">{d}</p>
-            </li>
-          ))}
-        </ul>
-      </Bloque>
+            </Panel>
 
-      <Bloque title={`Agenda: ${agenda.length} temas en ${areas.length} áreas`} icon={ListChecks} nota={`Datos de ${comite.nombre}`}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-xs text-slate-500 border-b border-slate-100">
-                <th className="text-left font-medium px-4 py-2">Área</th>
-                <th className="text-right font-medium px-3 py-2">Temas</th>
-                <th className="text-right font-medium px-3 py-2">En proceso</th>
-                <th className="text-right font-medium px-3 py-2">Nuevos</th>
-                <th className="text-right font-medium px-4 py-2">Prioridad alta</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {areas.map((k) => {
-                const r = porArea[k];
-                return (
-                  <tr key={k}>
-                    <td className="px-4 py-2 text-slate-700">{resolveCat(k, customCats).label}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{r.total}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{r.proceso}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{r.nuevos}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{r.altas}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+            <Panel title="Temas por área" nota="Total y en proceso">
+              <div className="space-y-2">
+                {areas.map((k) => {
+                  const r = porArea[k];
+                  return (
+                    <div key={k} className="text-xs">
+                      <div className="flex justify-between text-slate-600">
+                        <span className="truncate">{resolveCat(k, customCats).label}</span>
+                        <span className="tabular-nums text-slate-700 font-semibold">{r.total}</span>
+                      </div>
+                      <div className="mt-1 h-2.5 bg-slate-100 rounded-full overflow-hidden flex" style={{ width: `${(r.total / maxArea) * 100}%` }}>
+                        <div className="h-full bg-sky-600" style={{ width: `${(r.proceso / r.total) * 100}%` }} />
+                        <div className="h-full bg-slate-300 flex-1" />
+                      </div>
+                    </div>
+                  );
+                })}
+                <div className="flex gap-4 pt-1 text-[11px] text-slate-500">
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-sky-600" />En proceso</span>
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-slate-300" />Resto</span>
+                </div>
+              </div>
+            </Panel>
+          </div>
         </div>
       </Bloque>
 
-      <Bloque title="Prioridad alta" icon={ArrowUp} nota={`Datos de ${comite.nombre}`}>
-        {altas.length === 0
-          ? <p className="text-sm text-slate-400 px-4 py-3">No hay temas abiertos de prioridad alta.</p>
-          : <ul className="divide-y divide-slate-100">
-              {altas.map((a) => (
-                <li key={a.id} className="px-4 py-2.5 text-sm">
-                  <p className="text-slate-700 leading-snug"><RefText text={a.text} /></p>
-                  <div className="flex flex-wrap gap-1.5 mt-1">
-                    <Badge className={resolveCat(a.cat, customCats).color}>{resolveCat(a.cat, customCats).label.split(" / ")[0]}</Badge>
-                    {a.nuevo && <Badge className="bg-blue-100 text-blue-700 border-blue-200">Nuevo</Badge>}
-                    {a.tag && <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200"><Clock className="w-3 h-3" />{a.tag}</Badge>}
-                  </div>
-                </li>
-              ))}
-            </ul>}
-      </Bloque>
-
-      <Bloque title="Pendientes que dependen de otras áreas" icon={Clock} nota={notas}>
-        <ul className="list-disc pl-9 pr-4 py-3 space-y-1 text-sm text-slate-700">
-          {PRESENTACION.dependen.map((t) => <li key={t}>{t}</li>)}
-        </ul>
-      </Bloque>
-
-      <Bloque title="Próximos pasos" icon={CalendarPlus} nota={notas}>
-        <ol className="list-decimal pl-9 pr-4 py-3 space-y-1 text-sm text-slate-700">
-          {PRESENTACION.proximos.map((t) => <li key={t}>{t}</li>)}
-        </ol>
+      <Bloque title="Logros" icon={Award} nota={`Notas del ${PRESENTACION.notasDel}`}>
+        <div className="grid gap-3 p-4 md:grid-cols-2">
+          {PRESENTACION.logros.map(([t, fecha, d]) => (
+            <div key={t} className="bg-white border border-slate-200 border-l-4 border-l-emerald-500 rounded-xl px-4 py-3">
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />{t}
+                </p>
+                <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5 whitespace-nowrap">{fecha}</span>
+              </div>
+              <p className="text-sm text-slate-600 leading-snug mt-1">{d}</p>
+            </div>
+          ))}
+        </div>
       </Bloque>
     </div>
   );
