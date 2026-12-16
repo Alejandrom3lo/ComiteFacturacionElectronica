@@ -706,6 +706,8 @@ const PRESENTACION = {
   fecha: "Jueves 17 de diciembre · SincoLab",
   notasDel: "16 de diciembre de 2026",
   /* Migración a .NET 10. Externos: servidores de clientes listos sobre el total. */
+  /* Gráficas que se pueden ocultar sin borrar su código: pon true para volver a mostrarla. */
+  mostrar: { temasPorEstado: false },
   net10: { internosListos: 12, internosTotal: 12, internosFin: "1 dic", externosListos: 6, externosTotal: 12 },
   logros: [
     ["Migración a .NET 10", "1 dic · 15 dic", "La migración en servidores internos quedó finalizada; el último servidor se migró el 1 dic. En externos van seis clientes migrados con sus servicios activos y faltan seis."],
@@ -842,6 +844,7 @@ function PresentacionView({ comites, activoId, customCats }) {
             )}
 
 
+            {PRESENTACION.mostrar.temasPorEstado && (
             <Panel title="Temas de la agenda por estado" nota={`${agenda.length} temas`}>
               <div className="flex flex-col sm:flex-row items-center gap-4">
                 <Dona partes={estados} total={agenda.length || 1} centro={agenda.length} sub="temas" />
@@ -866,8 +869,9 @@ function PresentacionView({ comites, activoId, customCats }) {
                 </ul>
               </div>
             </Panel>
+            )}
 
-            <Panel title="Temas por área" nota="Total y en proceso">
+            <Panel className={PRESENTACION.mostrar.temasPorEstado ? "" : "lg:col-span-2"} title="Temas por área" nota="Total y en proceso">
               <div className="space-y-2">
                 {areas.map((k) => {
                   const r = porArea[k];
