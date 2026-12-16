@@ -828,20 +828,19 @@ function ResumenView({ comite, customCats, huCount, issueCount }) {
 const PRESENTACION = {
   titulo: "Comité ABR diciembre 2026",
   fecha: "Jueves 17 de diciembre · SincoLab",
-  notasDel: "15 de diciembre de 2026",
+  notasDel: "16 de diciembre de 2026",
   logros: [
-    ["Migración a .NET 10", "LoginApp, el microservicio de recepción DGII y el administrador de SendGrid quedaron migrados en noviembre. Cinco clientes se migraron entre el 10 y el 14 de diciembre y un sexto quedó migrado con servicios por activar."],
+    ["Migración a .NET 10", "La migración en servidores internos quedó finalizada; el último servidor se migró el 1 dic. En externos van seis clientes migrados con sus servicios activos (10 al 15 dic) y faltan seis."],
     ["ConectorDIAN en v4", "Quedó montado como microservicio en Docker sobre el marco v4 (24 nov)."],
-    ["Datamart FAE", "La corrección del datamart quedó aprobada (4 dic)."],
-    ["Conceptos de factura SPA", "Se validaron el 11 dic y la versión quedó programada para el 14 dic."],
-    ["Adjuntos", "El cambio de ruta de los adjuntos de un cliente funcionó (23 nov)."],
-    ["Documentación de recepción", "Quedó actualizada (25 nov)."],
+    ["Datamart FAE", "Quedó publicado en DataMart Central para todos los clientes y el job anterior del datamart se inhabilitó (30 nov)."],
+    ["Conceptos de factura SPA", "Se validaron el 11 dic, incluidas las facturas que la aseguradora emite al arrendatario y al propietario, con sus notas crédito. La versión quedó programada para el 14 dic."],
+    ["Adjuntos", "La conexión de los adjuntos de un cliente a su servidor externo funcionó (23 nov)."],
   ],
   enCurso: [
     ["80 a 90 %", "Rediseño de Emisión", "El diseño de Documentos emitidos se revisó el 10 dic. Falta el diseño de remisiones."],
     ["Hasta el 1 feb 2027", "Integraciones a ServiciosModulosERP", "Los nuevos endpoints ya están en todos los entornos. Los servicios antiguos funcionan hasta el 1 de febrero."],
     ["Sin fecha", "Servidores fase 1 para .NET 10", "La solicitud se envió al área de base de datos el 28 oct."],
-    ["Desde el 14 dic", "Últimos clientes externos a .NET 10", "Seis clientes en migración."],
+    ["Desde el 10 dic", "Últimos clientes externos a .NET 10", "Seis clientes listos y seis por migrar."],
   ],
   dependen: [
     "Fecha de los servidores fase 1 con base de datos",
@@ -850,7 +849,7 @@ const PRESENTACION = {
     "Diseño de remisiones",
   ],
   proximos: [
-    "Terminar la migración a .NET 10 de los clientes que faltan y activar los servicios del que quedó pendiente.",
+    "Terminar la migración a .NET 10 de los seis clientes externos que faltan.",
     "Confirmar con base de datos la fecha de los servidores de la fase 1.",
     "Hacer el merge de ConectorDIAN a main.",
     "Cerrar el diseño de Documentos emitidos y recibir el de remisiones.",
