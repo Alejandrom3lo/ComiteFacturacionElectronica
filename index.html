@@ -699,7 +699,7 @@ function NuevosView({ comite, customCats, onAdd, onRemove, onToggle, onCreateCat
 /* Sección Presentación del Comité ABR: un tablero con "El mes en cifras" y "Logros".
    Lo demás se presenta con la vista Comité. Las cifras de agenda se calculan del comité
    actual; .NET 10 y logros son notas escritas a mano en PRESENTACION (no se
-   guardan en Firestore). En el sitio público no van nombres de clientes ni servidores.
+   guardan en Firestore). En el sitio público no van nombres de clientes ni servidores, salvo Grupo AR en el logro de adjuntos (lo pidió él).
    Para un mes nuevo, actualiza PRESENTACION. */
 const PRESENTACION = {
   titulo: "Comité ABR diciembre 2026",
@@ -714,7 +714,7 @@ const PRESENTACION = {
     ["ConectorDIAN en v4", "24 nov", "Quedó montado como microservicio en Docker sobre el marco v4."],
     ["Datamart FAE", "30 nov", "Quedó publicado en DataMart Central para todos los clientes y el job anterior del datamart se inhabilitó."],
     ["Conceptos de factura SPA", "11 dic", "Se validaron, incluidas las facturas que la aseguradora emite al arrendatario y al propietario, con sus notas crédito. La versión quedó programada para el 14 dic."],
-    ["Adjuntos", "23 nov", "La conexión de los adjuntos de un cliente a su servidor externo funcionó."],
+    ["Adjuntos", "23 nov", "Fue un tema de Grupo AR: la conexión de sus adjuntos a su servidor externo funcionó."],
   ],
 };
 
