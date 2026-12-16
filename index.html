@@ -699,20 +699,28 @@ function NuevosView({ comite, customCats, onAdd, onRemove, onToggle, onCreateCat
 /* Sección Presentación del Comité ABR: un tablero con "El mes en cifras" y "Logros".
    Lo demás se presenta con la vista Comité. Las cifras de agenda se calculan del comité
    actual; .NET 10 y logros son notas escritas a mano en PRESENTACION (no se
-   guardan en Firestore). En el sitio público no van nombres de clientes ni servidores.
+   guardan en Firestore). En el sitio público no van nombres de clientes ni servidores, salvo Grupo AR en el logro de adjuntos, a pedido.
    Para un mes nuevo, actualiza PRESENTACION. */
 const PRESENTACION = {
   titulo: "Comité ABR diciembre 2026",
   fecha: "Jueves 17 de diciembre · SincoLab",
   notasDel: "16 de diciembre de 2026",
   /* Migración a .NET 10. Externos: servidores de clientes listos sobre el total. */
+  /* Gráficas que se pueden ocultar sin borrar su código: pon true para volver a mostrarla. */
+  mostrar: { temasPorEstado: false },
+  /* Versión del mes: la de master (.NET Framework) y la de la rama .NET 10, ambas en producción.
+     Se usa cuando el comité actual no tiene release cargado. */
+  versiones: [
+    { nombre: ".NET Framework", version: "9.16.3.0" },
+    { nombre: ".NET 10", version: "10.0.7.0" },
+  ],
   net10: { internosListos: 12, internosTotal: 12, internosFin: "1 dic", externosListos: 6, externosTotal: 12 },
   logros: [
     ["Migración a .NET 10", "1 dic · 15 dic", "La migración en servidores internos quedó finalizada; el último servidor se migró el 1 dic. En externos van seis clientes migrados con sus servicios activos y faltan seis."],
     ["ConectorDIAN en v4", "24 nov", "Quedó montado como microservicio en Docker sobre el marco v4."],
     ["Datamart FAE", "30 nov", "Quedó publicado en DataMart Central para todos los clientes y el job anterior del datamart se inhabilitó."],
     ["Conceptos de factura SPA", "11 dic", "Se validaron, incluidas las facturas que la aseguradora emite al arrendatario y al propietario, con sus notas crédito. La versión quedó programada para el 14 dic."],
-    ["Adjuntos", "23 nov", "La conexión de los adjuntos de un cliente a su servidor externo funcionó."],
+    ["Adjuntos", "23 nov", "Fue un tema de Grupo AR: la conexión de sus adjuntos a su servidor externo funcionó."],
   ],
 };
 
@@ -827,7 +835,18 @@ function PresentacionView({ comites, activoId, customCats }) {
             <Kpi value={n10 ? `${n10.internosListos + n10.externosListos} de ${n10.internosTotal + n10.externosTotal}` : null} label="Servidores migrados a .NET 10" sub="Internos y de clientes" accent="border-t-emerald-500" />
             <Kpi value={agenda.length} label="Temas en la agenda" sub={`${abiertos.filter((a) => a.status === "proceso").length} en proceso`} accent="border-t-sky-500" />
             <Kpi value={nuevos.length} label="Temas nuevos este mes" sub={`${altas.length} abiertos con prioridad alta`} accent="border-t-violet-500" />
-            <Kpi value={release ? release.version : null} label="Versión del mes" accent="border-t-amber-500" />
+            <Kpi
+              value={release ? release.version : PRESENTACION.versiones && PRESENTACION.versiones.length
+                ? <div className="w-full space-y-0.5">
+                    {PRESENTACION.versiones.map((v) => (
+                      <div key={v.nombre} className="flex items-baseline justify-between gap-2">
+                        <span className="text-xl font-bold leading-tight">{v.version}</span>
+                        <span className="text-[11px] font-medium text-slate-500 whitespace-nowrap">{v.nombre}</span>
+                      </div>
+                    ))}
+                  </div>
+                : null}
+              label="Versión del mes" sub={release ? null : "Master y rama .NET 10"} accent="border-t-amber-500" />
           </div>
 
           <div className="grid gap-3 lg:grid-cols-2">
@@ -842,6 +861,7 @@ function PresentacionView({ comites, activoId, customCats }) {
             )}
 
 
+            {PRESENTACION.mostrar.temasPorEstado && (
             <Panel title="Temas de la agenda por estado" nota={`${agenda.length} temas`}>
               <div className="flex flex-col sm:flex-row items-center gap-4">
                 <Dona partes={estados} total={agenda.length || 1} centro={agenda.length} sub="temas" />
@@ -866,8 +886,9 @@ function PresentacionView({ comites, activoId, customCats }) {
                 </ul>
               </div>
             </Panel>
+            )}
 
-            <Panel title="Temas por área" nota="Total y en proceso">
+            <Panel className={PRESENTACION.mostrar.temasPorEstado ? "" : "lg:col-span-2"} title="Temas por área" nota="Total y en proceso">
               <div className="space-y-2">
                 {areas.map((k) => {
                   const r = porArea[k];
