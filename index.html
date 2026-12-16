@@ -839,7 +839,7 @@ const PRESENTACION = {
     ],
   },
   /* Migración a .NET 10. Externos: servidores de clientes listos sobre el total. */
-  net10: { externosListos: 6, externosTotal: 12, internosFin: "1 dic" },
+  net10: { internosListos: 12, internosTotal: 12, internosFin: "1 dic", externosListos: 6, externosTotal: 12 },
   logros: [
     ["Migración a .NET 10", "1 dic · 15 dic", "La migración en servidores internos quedó finalizada; el último servidor se migró el 1 dic. En externos van seis clientes migrados con sus servicios activos y faltan seis."],
     ["ConectorDIAN en v4", "24 nov", "Quedó montado como microservicio en Docker sobre el marco v4."],
@@ -962,15 +962,15 @@ function PresentacionView({ comites, activoId, customCats }) {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Kpi value={huCount} label="Historias de usuario liberadas" sub={rango} accent="border-t-blue-500" />
             <Kpi value={issueCount} label="Issues resueltos" sub={rango} accent="border-t-violet-500" />
-            <Kpi value={n10 ? `${n10.externosListos} de ${n10.externosTotal}` : null} label="Servidores externos en .NET 10" sub="De clientes" accent="border-t-emerald-500" />
+            <Kpi value={n10 ? `${n10.internosListos + n10.externosListos} de ${n10.internosTotal + n10.externosTotal}` : null} label="Servidores migrados a .NET 10" sub="Internos y de clientes" accent="border-t-emerald-500" />
             <Kpi value={release ? release.version : null} label="Versión del mes" accent="border-t-amber-500" />
           </div>
 
           <div className="grid gap-3 lg:grid-cols-2">
             {n10 && (
-              <Panel title="Migración a .NET 10" nota="Servidores">
+              <Panel title="Migración a .NET 10" nota={`${n10.internosListos + n10.externosListos} de ${n10.internosTotal + n10.externosTotal} servidores`}>
                 <div className="space-y-4">
-                  <BarraAvance label="Servidores internos" value={1} max={1} detalle={`Terminados el ${n10.internosFin}`} />
+                  <BarraAvance label="Servidores internos" value={n10.internosListos} max={n10.internosTotal} detalle={`${n10.internosListos} de ${n10.internosTotal} · terminados el ${n10.internosFin}`} />
                   <BarraAvance label="Servidores externos de clientes" value={n10.externosListos} max={n10.externosTotal}
                     detalle={`${n10.externosListos} de ${n10.externosTotal} · ${Math.round((n10.externosListos / n10.externosTotal) * 100)} %`} />
                 </div>
