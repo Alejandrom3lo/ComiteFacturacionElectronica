@@ -31,13 +31,9 @@ service cloud.firestore {
 - Cualquier persona con el enlace puede leer y escribir en la agenda. Para restringirlo al equipo, agregar Firebase Authentication (inicio de sesión con Google) y ajustar las reglas.
 - Para actualizar la app: edita/reemplaza `index.html` en el repositorio y GitHub Pages se redespliega solo.
 
-## Resumen del comité
-
-La pestaña **Resumen** de la sección Comité muestra lo relevante del comité que se está viendo: cifras, temas completados, temas abiertos de prioridad alta, temas que esperan cotización, reunión o respuesta, avance por área, temas nuevos propuestos y el release. Se calcula de los datos del comité y no guarda nada.
-
 ## Presentación del comité
 
-La barra superior tiene dos secciones: **Comité** (`#/comite`, la de siempre) y **Presentación** (`#/presentacion`). Presentación resume la presentación del Comité ABR. Las cifras, la agenda por área y los temas de prioridad alta se calculan del comité actual; historias de usuario liberadas, issues resueltos y versión del mes salen como *Pendiente* hasta que el comité tenga release. Logros, lo que sigue en curso, los pendientes con otras áreas y los próximos pasos son notas fijas en la constante `PRESENTACION` de `index.html`: actualízala cada mes. La sección no guarda nada en Firestore.
+La pestaña **Presentación** de la vista Comité (también se abre con `#/presentacion`) es un tablero para el Comité ABR con dos partes: **El mes en cifras** y **Logros**. Las cifras de la agenda (temas, nuevos, estados, áreas) se calculan del comité actual; la migración a .NET 10 y los logros son notas fijas en la constante `PRESENTACION` de `index.html`: actualízala cada mes. La versión del mes sale como *Pendiente* hasta que el comité tenga release. No guarda nada en Firestore.
 
 ## Referencias a Azure DevOps
 
